@@ -1,0 +1,2876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MSQ ERP - Complete System</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background-color: #f4f5f7; color: #333; }
+        .navbar { background-color: #714b67; color: white; display: flex; align-items: center; flex-wrap: wrap; padding: 0 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .brand { font-size: 22px; font-weight: bold; margin-right: 25px; padding: 14px 0; }
+        .nav-item { padding: 16px 15px; cursor: pointer; color: #e6dce3; font-weight: 500; transition: 0.2s; user-select: none; }
+        .nav-item.active, .nav-item:hover { color: white; background-color: #5a3952; }
+        .nav-spacer { flex: 1; }
+        .nav-actions { display: flex; gap: 8px; align-items: center; padding: 8px 0; }
+        .btn-lock { background-color: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); padding: 7px 14px; font-size: 13px; border-radius: 4px; }
+        .btn-lock:hover { background-color: rgba(255,255,255,0.25); }
+        .container { padding: 20px; max-width: 1320px; margin: auto; }
+        .filter-bar { display: flex; flex-wrap: wrap; gap: 15px; align-items: flex-end; background: #f9f9f9; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #e5e7eb; }
+        .filter-bar .form-group { margin-bottom: 0; min-width: 180px; }
+        .dashboard-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border-top: 4px solid #714b67; }
+        .card h3 { margin: 0 0 10px 0; color: #666; font-size: 15px; }
+        .card p { margin: 0; font-size: 28px; font-weight: bold; color: #333; }
+        .panel { background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 20px; display: none; }
+        .panel.active { display: block; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #eee; vertical-align: middle; }
+        th { background-color: #f8f9fa; color: #555; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; background: #fff; }
+        button { background-color: #714b67; color: white; border: none; padding: 10px 18px; border-radius: 4px; cursor: pointer; font-size: 15px; }
+        button:hover { background-color: #5a3952; }
+        .btn-sm { padding: 6px 12px; font-size: 13px; }
+        .btn-edit { background-color: #2c6e91; }
+        .btn-edit:hover { background-color: #21536e; }
+        .btn-danger { background-color: #d9534f; }
+        .btn-danger:hover { background-color: #b52b27; }
+        .btn-secondary { background-color: #6c757d; }
+        .btn-secondary:hover { background-color: #545b62; }
+        .btn-link { background: transparent; color: #714b67; padding: 4px 2px; font-size: 13px; font-weight: 600; text-decoration: underline; }
+        .btn-link:hover { background: transparent; color: #4a3044; }
+        .btn-excel { background-color: #1e7e34; }
+        .btn-excel:hover { background-color: #155d27; }
+        .btn-pdf { background-color: #c82333; }
+        .btn-pdf:hover { background-color: #9e1b28; }
+        .section-header-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+        .section-header-bar h3, .section-header-bar h2 { margin: 0; }
+        .export-btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .form-actions { display: flex; gap: 10px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+        .action-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+        .status-paid { color: green; font-weight: bold; }
+        .status-pending { color: #c0392b; font-weight: bold; }
+
+        .excel-header { text-align: center; margin-bottom: 25px; border-bottom: 2px solid #000; padding-bottom: 15px; direction: rtl; }
+        .ar-title { font-size: 22px; font-weight: bold; margin-bottom: 5px; }
+        .en-title { font-size: 16px; font-weight: bold; margin-bottom: 5px; }
+        .address { font-size: 12px; color: #555; margin-bottom: 4px; }
+        .account-type { font-size: 18px; font-weight: bold; text-decoration: underline; margin-top: 12px; }
+        .excel-table { direction: rtl; width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .excel-table th, .excel-table td { border: 1px solid #000; text-align: center; padding: 10px; font-size: 14px; }
+        .excel-table th { background-color: #f2f2f2; font-weight: bold; }
+        .payment-input { width: 95px; padding: 5px; text-align: center; }
+        .date-inline-input { width: 132px; padding: 5px; font-size: 12px; }
+
+        .search-box { width: 100%; padding: 11px; margin-top: 10px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 4px; font-size: 15px; box-sizing: border-box; }
+        .subcontractor-card { padding: 16px 20px; background: #fff; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .subcontractor-card:hover { border-color: #714b67; background: #fafafa; }
+        .scope-banner { background: #f3edf2; border-left: 4px solid #714b67; padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+
+        /* HR STYLES */
+        .hr-subnav { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 22px 0; padding-bottom: 12px; border-bottom: 2px solid #ece6eb; }
+        .hr-subtab { background-color: #efe8ed; color: #4a3044; padding: 9px 15px; border-radius: 6px; font-size: 14px; font-weight: 600; }
+        .hr-subtab:hover { background-color: #e0d3dc; color: #2f1c2b; }
+        .hr-subtab.active { background-color: #714b67; color: #fff; }
+        .hr-section { display: none; }
+        .hr-section.active { display: block; }
+        .hr-form-box { background: #f9f9f9; padding: 16px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #e5e7eb; }
+        .hr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+        .emp-avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid #714b67; background: #eee; }
+        .emp-avatar-placeholder { width: 48px; height: 48px; border-radius: 50%; background: #714b67; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-weight: bold; font-size: 15px; }
+        .badge-role { display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; background: #f3edf2; color: #5a3952; }
+        .auto-date-box { background: #eef6ff; border: 1px solid #b6d4fe; color: #084298; padding: 10px; border-radius: 4px; font-weight: 600; min-height: 38px; display: flex; align-items: center; box-sizing: border-box; font-size: 13px; }
+        .helper-note { font-size: 12px; color: #555; margin-top: 4px; display: block; }
+        .table-responsive { width: 100%; overflow-x: auto; }
+        .timesheet-table { border-collapse: collapse; width: 100%; font-size: 12px; }
+        .timesheet-table th, .timesheet-table td { border: 1px solid #ccc; padding: 5px 4px; text-align: center; min-width: 38px; }
+        .timesheet-table th.emp-col, .timesheet-table td.emp-col { text-align: left; min-width: 175px; position: sticky; left: 0; background: #fff; z-index: 1; font-weight: 600; }
+        .timesheet-table th.emp-col { background: #f8f9fa; z-index: 2; }
+        .att-cell-input { width: 38px; padding: 4px 2px; font-size: 11px; font-weight: bold; text-align: center; text-transform: uppercase; border-radius: 3px; border: 1px solid #bbb; box-sizing: border-box; background-color: #fff; color: #222; }
+        .att-cell-input.att-p { background-color: #d4edda; color: #155724; border-color: #8fd19e; }
+        .att-cell-input.att-ab { background-color: #f8d7da; color: #721c24; border-color: #f1b0b7; }
+        .att-cell-input.att-other { background-color: #fff3cd; color: #664d03; border-color: #ffda6a; }
+
+        /* PASSWORD LOCK & CHANGE MODAL */
+        .login-overlay { position: fixed; inset: 0; background-color: #f4f5f7; display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px; }
+        .login-overlay.hidden { display: none; }
+        .modal-backdrop { position: fixed; inset: 0; background-color: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; z-index: 9998; padding: 20px; }
+        .modal-backdrop.show { display: flex; }
+        .login-box { width: 100%; max-width: 400px; background: #fff; border-radius: 8px; padding: 28px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); border-top: 5px solid #714b67; position: relative; }
+        .login-box h2 { margin: 0 0 6px 0; color: #714b67; }
+        .login-box p { margin: 0 0 18px 0; font-size: 14px; color: #666; }
+        .login-error { color: #c0392b; font-size: 13px; font-weight: 600; margin-top: 8px; min-height: 18px; }
+        .login-success { color: #1e7e34; font-size: 13px; font-weight: 600; margin-top: 8px; min-height: 18px; }
+        .forgot-panel { margin-top: 16px; padding-top: 16px; border-top: 1px solid #e5e7eb; display: none; }
+        .forgot-panel.show { display: block; }
+        body.locked .navbar, body.locked .container, body.locked #changePasswordModal { filter: blur(4px); pointer-events: none; user-select: none; }
+    </style>
+</head>
+<body class="locked">
+
+<!-- PASSWORD LOCK OVERLAY -->
+<div id="loginOverlay" class="login-overlay">
+    <div class="login-box">
+        <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+            <h2>MSQ ERP Lock</h2>
+            <p>Enter password to access the system.</p>
+            <div class="form-group">
+                <label for="loginPasswordInput">Password</label>
+                <input type="password" id="loginPasswordInput" placeholder="Enter password" autocomplete="off" required>
+                <div id="loginError" class="login-error"></div>
+            </div>
+            <button type="submit" id="unlockBtn" style="width: 100%;">Unlock System</button>
+            <div style="display: flex; justify-content: flex-end; margin-top: 8px;">
+                <button type="button" class="btn-link" onclick="toggleForgotPasswordPanel()">Forgot Password?</button>
+            </div>
+        </form>
+
+        <div id="forgotPasswordPanel" class="forgot-panel">
+            <h3 style="margin: 0 0 6px 0; font-size: 16px; color: #333;">Reset Forgotten Password</h3>
+            <p style="margin: 0 0 12px 0; font-size: 13px; color: #666;">
+                Enter recovery key <strong>MSQ-RESET-2026</strong> and set a new password (or leave blank to restore default <strong>msq0102</strong>).
+            </p>
+            <div class="form-group" style="margin-bottom: 10px;">
+                <label for="recoveryKeyInput">Recovery Key</label>
+                <input type="text" id="recoveryKeyInput" placeholder="MSQ-RESET-2026" autocomplete="off">
+            </div>
+            <div class="form-group" style="margin-bottom: 10px;">
+                <label for="forgotNewPassInput">New Password (Optional)</label>
+                <input type="password" id="forgotNewPassInput" placeholder="Leave blank for msq0102" autocomplete="off">
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn-sm" onclick="handleForgotPasswordReset()">Reset Password</button>
+                <button type="button" class="btn-secondary btn-sm" onclick="toggleForgotPasswordPanel(false)">Cancel</button>
+            </div>
+            <div id="forgotPassMsg" class="login-error"></div>
+        </div>
+    </div>
+</div>
+
+<!-- CHANGE PASSWORD MODAL -->
+<div id="changePasswordModal" class="modal-backdrop" onclick="handleModalBackdropClick(event)">
+    <form id="changePasswordForm" class="login-box" onsubmit="handleChangePasswordSubmit(event)">
+        <h2>Change Password</h2>
+        <p>Update the password used to unlock MSQ ERP.</p>
+        <div class="form-group">
+            <label for="currentPassInput">Current Password</label>
+            <input type="password" id="currentPassInput" placeholder="Enter current password" required>
+        </div>
+        <div class="form-group">
+            <label for="newPassInput">New Password</label>
+            <input type="password" id="newPassInput" placeholder="Enter new password" required>
+        </div>
+        <div class="form-group">
+            <label for="confirmPassInput">Confirm New Password</label>
+            <input type="password" id="confirmPassInput" placeholder="Re-enter new password" required>
+            <div id="changePassMsg" class="login-error"></div>
+        </div>
+        <div class="form-actions">
+            <button type="submit">Save Password</button>
+            <button type="button" class="btn-secondary" onclick="resetPasswordToDefault()">Reset Default</button>
+            <button type="button" class="btn-secondary" onclick="closeChangePasswordModal()">Close</button>
+        </div>
+    </form>
+</div>
+
+<div class="navbar">
+    <div class="brand">MSQ ERP</div>
+    <div class="nav-item active" id="nav-dashboard" onclick="handleNavClick('dashboard')">Dashboard</div>
+    <div class="nav-item" id="nav-invoices" onclick="handleNavClick('invoices')">Invoices</div>
+    <div class="nav-item" id="nav-statements" onclick="handleNavClick('statements')">Statements</div>
+    <div class="nav-item" id="nav-pending" onclick="handleNavClick('pending')">Pending Summary</div>
+    <div class="nav-item" id="nav-subcontractors" onclick="handleNavClick('subcontractors')">Sub-Contractors</div>
+    <div class="nav-item" id="nav-hr" onclick="handleNavClick('hr')">HR</div>
+    <div class="nav-spacer"></div>
+    <div class="nav-actions">
+        <button type="button" class="btn-lock" onclick="openChangePasswordModal()">Change Password</button>
+        <button type="button" class="btn-lock" onclick="lockSystem()">Lock</button>
+    </div>
+</div>
+
+<div class="container">
+    <div id="scopeBanner" class="scope-banner" style="display: none;">
+        <div><strong>Active Sub-Contractor:</strong> <span id="activeSubConTitle"></span></div>
+        <button class="btn-secondary" onclick="exitSubContractorToList()">← Back to Sub-Contractors</button>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" class="panel active">
+        <h2 id="dashboardTitle">Financial Overview</h2>
+
+        <div class="filter-bar">
+            <div class="form-group">
+                <label for="dashMonthFilter">Month Filter</label>
+                <select id="dashMonthFilter" onchange="updateDashboard()">
+                    <option value="ALL">All Months</option>
+                    <option value="01">January (01)</option>
+                    <option value="02">February (02)</option>
+                    <option value="03">March (03)</option>
+                    <option value="04">April (04)</option>
+                    <option value="05">May (05)</option>
+                    <option value="06">June (06)</option>
+                    <option value="07">July (07)</option>
+                    <option value="08">August (08)</option>
+                    <option value="09">September (09)</option>
+                    <option value="10">October (10)</option>
+                    <option value="11">November (11)</option>
+                    <option value="12">December (12)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="dashYearFilter">Year Filter</label>
+                <select id="dashYearFilter" onchange="updateDashboard()">
+                    <option value="ALL">All Years</option>
+                </select>
+            </div>
+
+            <button type="button" class="btn-secondary" onclick="resetDashboardFilters()">Reset Filters</button>
+        </div>
+
+        <div class="dashboard-cards">
+            <div class="card">
+                <h3>Total Invoices Amount</h3>
+                <p id="dash-total">0.00</p>
+            </div>
+            <div class="card">
+                <h3>Total Received</h3>
+                <p id="dash-received" style="color: green;">0.00</p>
+            </div>
+            <div class="card">
+                <h3>Total Pending</h3>
+                <p id="dash-pending" style="color: #c0392b;">0.00</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- INVOICES -->
+    <div id="invoices" class="panel">
+        <h2 id="invoicesTitle">Invoice Management</h2>
+        <form id="invoiceForm" style="background: #f9f9f9; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 15px;">
+                <div class="form-group"><label>Invoice Date</label><input type="date" id="invDate" required></div>
+                <div class="form-group"><label>Invoice Number</label><input type="text" id="invNum" required></div>
+                <div class="form-group"><label>Company Name</label><input type="text" id="invComp" required></div>
+                <div class="form-group"><label>Total Amount</label><input type="number" step="0.01" id="invTotal" required></div>
+                <div class="form-group"><label>Amount Received</label><input type="number" step="0.01" id="invRec" value="0.00" required oninput="onInvoiceReceivedChange()"></div>
+                <div class="form-group"><label>Received Amount Date</label><input type="date" id="invRecDate"></div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" id="invoiceSubmitBtn">Save Invoice</button>
+                <button type="button" class="btn-secondary" id="cancelEditBtn" style="display: none;" onclick="cancelInvoiceEdit()">Cancel</button>
+            </div>
+        </form>
+
+        <div class="section-header-bar">
+            <h3>Registered Invoices</h3>
+            <div class="export-btns">
+                <button type="button" class="btn-excel btn-sm" onclick="exportInvoicesExcel()">Download Excel</button>
+                <button type="button" class="btn-pdf btn-sm" onclick="exportInvoicesPDF()">Download PDF</button>
+            </div>
+        </div>
+
+        <input type="text" id="invoiceSearch" class="search-box" placeholder="Search by Invoice Number or Company Name..." onkeyup="filterInvoices()">
+        <div class="table-responsive">
+            <table id="invoiceTable">
+                <thead>
+                    <tr>
+                        <th>Invoice Date</th>
+                        <th>Invoice #</th>
+                        <th>Company Name</th>
+                        <th>Total Amount</th>
+                        <th>Received</th>
+                        <th>Received Date</th>
+                        <th>Pending</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- STATEMENTS -->
+    <div id="statements" class="panel">
+        <div class="excel-header">
+            <div class="ar-title">شركة محمد سالم قريشي وشريكه للمقاولات</div>
+            <div class="en-title">MOHAMMED SALIM QURESHI & PARTNER CO. For Contracting</div>
+            <div class="address">منطقة سوق المتبي، حي الملز، الرياض، المملكة العربية السعودية</div>
+            <div class="address">Area Malaz Mutnabi Market Riyadh Saudi Arabia</div>
+            <div class="account-type">حسابات القبض / ACCOUNT RECEIVABLE</div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 15px; margin-bottom: 20px;">
+            <div class="form-group" style="min-width: 280px; margin-bottom: 0;">
+                <label>Select Company</label>
+                <select id="compSelect" onchange="generateStatement()"></select>
+            </div>
+            <div class="export-btns">
+                <button type="button" class="btn-excel btn-sm" onclick="exportStatementExcel()">Download Excel</button>
+                <button type="button" class="btn-pdf btn-sm" onclick="exportStatementPDF()">Download PDF</button>
+            </div>
+        </div>
+
+        <div id="statementOutput"></div>
+    </div>
+
+    <!-- PENDING SUMMARY -->
+    <div id="pending" class="panel">
+        <div class="section-header-bar">
+            <h2 id="pendingTitle">All Companies Pending Summary</h2>
+            <div class="export-btns">
+                <button type="button" class="btn-excel btn-sm" onclick="exportPendingExcel()">Download Excel</button>
+                <button type="button" class="btn-pdf btn-sm" onclick="exportPendingPDF()">Download PDF</button>
+            </div>
+        </div>
+        <table id="pendingTable">
+            <thead>
+                <tr>
+                    <th>Company Name</th>
+                    <th>Total Pending Amount</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <!-- SUB-CONTRACTORS -->
+    <div id="subcontractors" class="panel">
+        <h2>Sub-Contractor Management</h2>
+        <div style="background: #f9f9f9; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            <div class="form-group" style="max-width: 420px; margin-bottom: 0;">
+                <label>Add New Sub-Contractor</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="subConName" placeholder="Enter Contractor Name">
+                    <button onclick="addSubContractor()">Add</button>
+                </div>
+            </div>
+        </div>
+
+        <h3>Active Sub-Contractors</h3>
+        <div id="subContractorList"></div>
+    </div>
+
+    <!-- HR MODULE -->
+    <div id="hr" class="panel">
+        <div class="section-header-bar">
+            <h2>HR Management</h2>
+        </div>
+
+        <div class="hr-subnav">
+            <button type="button" class="hr-subtab active" id="hr-tab-admin" onclick="switchHrSubTab('admin')">Admin Staff</button>
+            <button type="button" class="hr-subtab" id="hr-tab-operation" onclick="switchHrSubTab('operation')">Operation Staff</button>
+            <button type="button" class="hr-subtab" id="hr-tab-safety" onclick="switchHrSubTab('safety')">Safety Wears</button>
+            <button type="button" class="hr-subtab" id="hr-tab-vacation" onclick="switchHrSubTab('vacation')">Vacation Apply</button>
+            <button type="button" class="hr-subtab" id="hr-tab-advance" onclick="switchHrSubTab('advance')">Advance Apply</button>
+            <button type="button" class="hr-subtab" id="hr-tab-timesheet" onclick="switchHrSubTab('timesheet')">Timesheet</button>
+        </div>
+
+        <!-- 1. ADMIN STAFF -->
+        <div id="hr-sec-admin" class="hr-section active">
+            <div class="section-header-bar">
+                <h3>Admin Staff</h3>
+                <div class="export-btns">
+                    <button type="button" class="btn-excel btn-sm" onclick="exportStaffExcel('admin')">Download Excel</button>
+                    <button type="button" class="btn-pdf btn-sm" onclick="exportStaffPDF('admin')">Download PDF</button>
+                </div>
+            </div>
+
+            <form id="adminStaffForm" class="hr-form-box" onsubmit="handleStaffSubmit(event, 'admin')">
+                <div class="hr-grid">
+                    <div class="form-group">
+                        <label>Employee Picture</label>
+                        <input type="file" id="adminEmpPic" accept="image/*">
+                    </div>
+                    <div class="form-group">
+                        <label>Employee Name</label>
+                        <input type="text" id="adminEmpName" placeholder="Full Name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Designation</label>
+                        <input type="text" id="adminEmpDesig" placeholder="e.g. HR Officer, Accountant" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Date of Birth</label>
+                        <input type="date" id="adminEmpDob" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Joining Date</label>
+                        <input type="date" id="adminEmpJoin" required onchange="previewVacationDue('admin')">
+                    </div>
+                    <div class="form-group">
+                        <label>Last Vacation Date</label>
+                        <input type="date" id="adminEmpLastVac" onchange="previewVacationDue('admin')">
+                    </div>
+                    <div class="form-group">
+                        <label>Annual Vacation Due (+2 Years)</label>
+                        <div id="adminEmpVacDuePreview" class="auto-date-box">-</div>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" id="adminSubmitBtn">Save Admin Employee</button>
+                    <button type="button" class="btn-secondary" id="adminCancelBtn" style="display:none;" onclick="cancelStaffEdit('admin')">Cancel</button>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table id="adminStaffTable">
+                    <thead>
+                        <tr>
+                            <th>Photo</th>
+                            <th>Name</th>
+                            <th>Designation</th>
+                            <th>Date of Birth</th>
+                            <th>Joining Date</th>
+                            <th>Last Vacation Date</th>
+                            <th>Annual Vacation Due (+2 Yrs)</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 2. OPERATION STAFF -->
+        <div id="hr-sec-operation" class="hr-section">
+            <div class="section-header-bar">
+                <h3>Operation Staff</h3>
+                <div class="export-btns">
+                    <button type="button" class="btn-excel btn-sm" onclick="exportStaffExcel('operation')">Download Excel</button>
+                    <button type="button" class="btn-pdf btn-sm" onclick="exportStaffPDF('operation')">Download PDF</button>
+                </div>
+            </div>
+
+            <form id="operationStaffForm" class="hr-form-box" onsubmit="handleStaffSubmit(event, 'operation')">
+                <div class="hr-grid">
+                    <div class="form-group">
+                        <label>Employee Picture</label>
+                        <input type="file" id="operationEmpPic" accept="image/*">
+                    </div>
+                    <div class="form-group">
+                        <label>Employee Name</label>
+                        <input type="text" id="operationEmpName" placeholder="Full Name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Designation</label>
+                        <input type="text" id="operationEmpDesig" placeholder="e.g. Site Supervisor, Technician" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Date of Birth</label>
+                        <input type="date" id="operationEmpDob" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Joining Date</label>
+                        <input type="date" id="operationEmpJoin" required onchange="previewVacationDue('operation')">
+                    </div>
+                    <div class="form-group">
+                        <label>Last Vacation Date</label>
+                        <input type="date" id="operationEmpLastVac" onchange="previewVacationDue('operation')">
+                    </div>
+                    <div class="form-group">
+                        <label>Annual Vacation Due (+2 Years)</label>
+                        <div id="operationEmpVacDuePreview" class="auto-date-box">-</div>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" id="operationSubmitBtn">Save Operation Employee</button>
+                    <button type="button" class="btn-secondary" id="operationCancelBtn" style="display:none;" onclick="cancelStaffEdit('operation')">Cancel</button>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table id="operationStaffTable">
+                    <thead>
+                        <tr>
+                            <th>Photo</th>
+                            <th>Name</th>
+                            <th>Designation</th>
+                            <th>Date of Birth</th>
+                            <th>Joining Date</th>
+                            <th>Last Vacation Date</th>
+                            <th>Annual Vacation Due (+2 Yrs)</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 3. SAFETY WEARS -->
+        <div id="hr-sec-safety" class="hr-section">
+            <div class="section-header-bar">
+                <h3>Safety Wears (All Admin & Operation Staff)</h3>
+                <div class="export-btns">
+                    <button type="button" class="btn-excel btn-sm" onclick="exportSafetyExcel()">Download Excel</button>
+                    <button type="button" class="btn-pdf btn-sm" onclick="exportSafetyPDF()">Download PDF</button>
+                </div>
+            </div>
+            <p style="color:#666; font-size:14px; margin-top:6px;">
+                Jab aap Safety Shoes ya Safety Helmet ki issue date daalte hain, to next due date khud <strong>6 months</strong> baad ki set ho jati hai.
+            </p>
+
+            <form id="safetyEditForm" class="hr-form-box" style="display:none;" onsubmit="handleSafetyFormSubmit(event)">
+                <h4 style="margin:0 0 12px 0;">Edit Safety Wear: <span id="safetyEditEmpName"></span></h4>
+                <div class="hr-grid">
+                    <div class="form-group">
+                        <label>Safety Shoes Issued Date</label>
+                        <input type="date" id="editSafetyShoesDate" onchange="previewSafetyEditDates()">
+                    </div>
+                    <div class="form-group">
+                        <label>Shoes Next Due (+6M)</label>
+                        <div id="editSafetyShoesNextPreview" class="auto-date-box">-</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Safety Helmet Issued Date</label>
+                        <input type="date" id="editSafetyHelmetDate" onchange="previewSafetyEditDates()">
+                    </div>
+                    <div class="form-group">
+                        <label>Helmet Next Due (+6M)</label>
+                        <div id="editSafetyHelmetNextPreview" class="auto-date-box">-</div>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit">Update Safety Wear</button>
+                    <button type="button" class="btn-secondary" onclick="cancelSafetyEdit()">Cancel</button>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table id="safetyWearsTable">
+                    <thead>
+                        <tr>
+                            <th>Employee Name</th>
+                            <th>Department</th>
+                            <th>Designation</th>
+                            <th>Safety Shoes Issued Date</th>
+                            <th>Shoes Next Due (+6M)</th>
+                            <th>Safety Helmet Issued Date</th>
+                            <th>Helmet Next Due (+6M)</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 4. VACATION APPLY -->
+        <div id="hr-sec-vacation" class="hr-section">
+            <div class="section-header-bar">
+                <h3>Vacation Apply</h3>
+                <div class="export-btns">
+                    <button type="button" class="btn-excel btn-sm" onclick="exportVacationsExcel()">Download Excel</button>
+                    <button type="button" class="btn-pdf btn-sm" onclick="exportVacationsPDF()">Download PDF</button>
+                </div>
+            </div>
+
+            <form id="vacationForm" class="hr-form-box" onsubmit="handleVacationSubmit(event)">
+                <div class="hr-grid">
+                    <div class="form-group">
+                        <label>Select Employee</label>
+                        <select id="vacEmpSelect" required onchange="onVacationEmployeeOrDateChange(true)">
+                            <option value="">-- Select Employee --</option>
+                        </select>
+                        <span id="vacEmployeeInfoNote" class="helper-note"></span>
+                    </div>
+                    <div class="form-group">
+                        <label>Application Date</label>
+                        <input type="date" id="vacAppDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Annual Vacation Date (+2 Yrs Cycle)</label>
+                        <input type="date" id="vacAnnualDate" required onchange="onVacationAnnualDateTyped()">
+                        <span class="helper-note">Day/Month ke hisab se Year auto +2 saal baad ho jata hai.</span>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" id="vacationSubmitBtn">Submit Vacation Application</button>
+                    <button type="button" class="btn-secondary" id="vacationCancelBtn" style="display:none;" onclick="cancelVacationEdit()">Cancel</button>
+                </div>
+            </form>
+
+            <h3>Employees Who Applied for Vacation</h3>
+            <div class="table-responsive">
+                <table id="vacationTable">
+                    <thead>
+                        <tr>
+                            <th>Employee Name</th>
+                            <th>Department</th>
+                            <th>Application Date</th>
+                            <th>Annual Vacation Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 5. ADVANCE APPLY -->
+        <div id="hr-sec-advance" class="hr-section">
+            <div class="section-header-bar">
+                <h3>Advance Apply</h3>
+                <div class="export-btns">
+                    <button type="button" class="btn-excel btn-sm" onclick="exportAdvancesExcel()">Download Excel</button>
+                    <button type="button" class="btn-pdf btn-sm" onclick="exportAdvancesPDF()">Download PDF</button>
+                </div>
+            </div>
+
+            <form id="advanceForm" class="hr-form-box" onsubmit="handleAdvanceSubmit(event)">
+                <div class="hr-grid">
+                    <div class="form-group">
+                        <label>Select Employee</label>
+                        <select id="advEmpSelect" required>
+                            <option value="">-- Select Employee --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Advance Date</label>
+                        <input type="date" id="advDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Advance Amount</label>
+                        <input type="number" step="0.01" id="advAmount" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Paid / Returned Amount</label>
+                        <input type="number" step="0.01" id="advPaid" value="0.00" required>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" id="advanceSubmitBtn">Save Advance Record</button>
+                    <button type="button" class="btn-secondary" id="advanceCancelBtn" style="display:none;" onclick="cancelAdvanceEdit()">Cancel</button>
+                </div>
+            </form>
+
+            <h3>Advance Records</h3>
+            <div class="table-responsive">
+                <table id="advanceTable">
+                    <thead>
+                        <tr>
+                            <th>Employee Name</th>
+                            <th>Department</th>
+                            <th>Advance Date</th>
+                            <th>Advance Amount</th>
+                            <th>Paid Amount</th>
+                            <th>Balance Due</th>
+                            <th>Update Paid</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 6. TIMESHEET (ALL ADDED STAFF - MONTHLY) -->
+        <div id="hr-sec-timesheet" class="hr-section">
+            <div class="section-header-bar">
+                <h3>Monthly Timesheet (All Added Employees)</h3>
+                <div class="export-btns">
+                    <button type="button" class="btn-excel btn-sm" onclick="exportTimesheetExcel()">Download Monthly Excel</button>
+                    <button type="button" class="btn-pdf btn-sm" onclick="exportTimesheetPDF()">Download Monthly PDF</button>
+                </div>
+            </div>
+
+            <div class="filter-bar">
+                <div class="form-group">
+                    <label for="tsMonthSelect">Select Month</label>
+                    <input type="month" id="tsMonthSelect" onchange="renderTimesheet()">
+                </div>
+                <div class="form-group">
+                    <label>&nbsp;</label>
+                    <button type="button" class="btn-sm" onclick="markAllTimesheet('P')">Mark All P</button>
+                </div>
+                <div class="form-group">
+                    <label>&nbsp;</label>
+                    <button type="button" class="btn-secondary btn-sm" onclick="markAllTimesheet('AB')">Mark All AB</button>
+                </div>
+                <div style="font-size:13px; color:#555;">
+                    Type directly: <strong>P</strong> = Present &nbsp;|&nbsp; <strong>AB</strong> = Absent
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table id="timesheetTable" class="timesheet-table">
+                    <thead></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const PREPARED_BY_TEXT = 'Prepared by Irfan Rashid';
+
+    // ================= PASSWORD LOCK, FORGOT & CHANGE PASSWORD =================
+    const DEFAULT_ERP_PASSCODE = 'msq0102';
+    const DEFAULT_RECOVERY_KEY = 'MSQ-RESET-2026';
+    const ERP_PASS_STORAGE_KEY = 'msq_erp_custom_passcode_v1';
+    const ERP_AUTH_SESSION_KEY = 'msq_erp_unlocked_session_v2';
+
+    function getActivePasscode() {
+        try {
+            const saved = localStorage.getItem(ERP_PASS_STORAGE_KEY);
+            return saved && saved.length > 0 ? saved : DEFAULT_ERP_PASSCODE;
+        } catch (err) {
+            return DEFAULT_ERP_PASSCODE;
+        }
+    }
+
+    function setActivePasscode(newPass) {
+        try {
+            localStorage.setItem(ERP_PASS_STORAGE_KEY, newPass);
+        } catch (err) {}
+    }
+
+    function unlockSystem() {
+        try { sessionStorage.setItem(ERP_AUTH_SESSION_KEY, '1'); } catch (err) {}
+        document.body.classList.remove('locked');
+        document.getElementById('loginOverlay').classList.add('hidden');
+        document.getElementById('loginError').innerText = '';
+        document.getElementById('loginPasswordInput').value = '';
+        toggleForgotPasswordPanel(false);
+    }
+
+    function lockSystem() {
+        closeChangePasswordModal();
+        toggleForgotPasswordPanel(false);
+        try { sessionStorage.removeItem(ERP_AUTH_SESSION_KEY); } catch (err) {}
+        document.body.classList.add('locked');
+        const overlay = document.getElementById('loginOverlay');
+        overlay.classList.remove('hidden');
+        document.getElementById('loginError').innerText = '';
+        const input = document.getElementById('loginPasswordInput');
+        input.value = '';
+        setTimeout(() => input.focus(), 50);
+    }
+
+    function toggleForgotPasswordPanel(forceState) {
+        const panel = document.getElementById('forgotPasswordPanel');
+        const msg = document.getElementById('forgotPassMsg');
+        const shouldShow = typeof forceState === 'boolean' ? forceState : !panel.classList.contains('show');
+        panel.classList.toggle('show', shouldShow);
+        msg.className = 'login-error';
+        msg.innerText = '';
+        if (shouldShow) {
+            document.getElementById('recoveryKeyInput').value = '';
+            document.getElementById('forgotNewPassInput').value = '';
+            setTimeout(() => document.getElementById('recoveryKeyInput').focus(), 50);
+        }
+    }
+
+    function handleForgotPasswordReset() {
+        const keyInput = document.getElementById('recoveryKeyInput');
+        const newPassInput = document.getElementById('forgotNewPassInput');
+        const msg = document.getElementById('forgotPassMsg');
+        const enteredKey = (keyInput.value || '').trim();
+        const customNewPass = (newPassInput.value || '').trim();
+
+        if (enteredKey !== DEFAULT_RECOVERY_KEY) {
+            msg.className = 'login-error';
+            msg.innerText = `Invalid recovery key. Use ${DEFAULT_RECOVERY_KEY}.`;
+            keyInput.focus();
+            return;
+        }
+
+        if (customNewPass && customNewPass.length < 4) {
+            msg.className = 'login-error';
+            msg.innerText = 'New password must be at least 4 characters.';
+            newPassInput.focus();
+            return;
+        }
+
+        const finalPass = customNewPass || DEFAULT_ERP_PASSCODE;
+        setActivePasscode(finalPass);
+        msg.className = 'login-success';
+        msg.innerText = customNewPass
+            ? 'New password set! You can unlock now.'
+            : `Password reset to default (${DEFAULT_ERP_PASSCODE}).`;
+
+        const loginInput = document.getElementById('loginPasswordInput');
+        loginInput.value = finalPass;
+        document.getElementById('loginError').innerText = '';
+        loginInput.focus();
+    }
+
+    function handleLoginSubmit(e) {
+        if (e) e.preventDefault();
+        const input = document.getElementById('loginPasswordInput');
+        const entered = (input.value || '').trim();
+        if (entered === getActivePasscode()) {
+            unlockSystem();
+        } else {
+            document.getElementById('loginError').innerText = 'Incorrect password. Please try again.';
+            input.focus();
+        }
+    }
+
+    function openChangePasswordModal() {
+        const modal = document.getElementById('changePasswordModal');
+        const msg = document.getElementById('changePassMsg');
+        msg.className = 'login-error';
+        msg.innerText = '';
+        document.getElementById('changePasswordForm').reset();
+        modal.classList.add('show');
+        setTimeout(() => document.getElementById('currentPassInput').focus(), 50);
+    }
+
+    function closeChangePasswordModal() {
+        document.getElementById('changePasswordModal').classList.remove('show');
+    }
+
+    function handleModalBackdropClick(e) {
+        if (e.target.id === 'changePasswordModal') {
+            closeChangePasswordModal();
+        }
+    }
+
+    function handleChangePasswordSubmit(e) {
+        if (e) e.preventDefault();
+        const currentVal = (document.getElementById('currentPassInput').value || '').trim();
+        const newVal = (document.getElementById('newPassInput').value || '').trim();
+        const confirmVal = (document.getElementById('confirmPassInput').value || '').trim();
+        const msg = document.getElementById('changePassMsg');
+
+        if (currentVal !== getActivePasscode()) {
+            msg.className = 'login-error';
+            msg.innerText = 'Current password is incorrect.';
+            return;
+        }
+        if (newVal.length < 4) {
+            msg.className = 'login-error';
+            msg.innerText = 'New password must be at least 4 characters.';
+            return;
+        }
+        if (newVal !== confirmVal) {
+            msg.className = 'login-error';
+            msg.innerText = 'New password and confirm password do not match.';
+            return;
+        }
+
+        setActivePasscode(newVal);
+        msg.className = 'login-success';
+        msg.innerText = 'Password updated successfully!';
+        document.getElementById('changePasswordForm').reset();
+    }
+
+    function resetPasswordToDefault() {
+        const currentVal = (document.getElementById('currentPassInput').value || '').trim();
+        const msg = document.getElementById('changePassMsg');
+        if (currentVal !== getActivePasscode()) {
+            msg.className = 'login-error';
+            msg.innerText = 'Enter your current password first to reset.';
+            return;
+        }
+        setActivePasscode(DEFAULT_ERP_PASSCODE);
+        msg.className = 'login-success';
+        msg.innerText = `Password reset to default (${DEFAULT_ERP_PASSCODE}).`;
+        document.getElementById('changePasswordForm').reset();
+    }
+
+    function initAuthGate() {
+        let unlocked = false;
+        try {
+            unlocked = sessionStorage.getItem(ERP_AUTH_SESSION_KEY) === '1';
+        } catch (err) {
+            unlocked = false;
+        }
+        if (unlocked) {
+            unlockSystem();
+        } else {
+            document.body.classList.add('locked');
+            document.getElementById('loginOverlay').classList.remove('hidden');
+            setTimeout(() => document.getElementById('loginPasswordInput').focus(), 50);
+        }
+    }
+
+    // ================= ERP DATA & STATE =================
+    const MAIN_STORAGE_KEY = 'msq_unified_main_invoices_v1';
+    const SUB_STORAGE_KEY = 'msq_unified_subcontractors_v1';
+    const HR_STORAGE_KEY = 'msq_erp_hr_data_v1';
+
+    const defaultMainInvoices = [
+        { id: 101, date: '2026-11-01', number: 'MSQ/26/1247', company: 'Al Rashid Trading', total: 147504.00, received: 147504.00, receivedDate: '2026-11-05', pending: 0.00 },
+        { id: 102, date: '2026-11-01', number: 'MSQ/26/2019', company: 'NGMSA', total: 5478.00, received: 0.00, receivedDate: '', pending: 5478.00 }
+    ];
+
+    const defaultHrData = {
+        adminStaff: [],
+        operationStaff: [],
+        safetyWears: {},
+        vacations: [],
+        advances: [],
+        timesheet: {}
+    };
+
+    let mainInvoices = JSON.parse(localStorage.getItem(MAIN_STORAGE_KEY));
+    if (!Array.isArray(mainInvoices)) {
+        mainInvoices = defaultMainInvoices;
+        localStorage.setItem(MAIN_STORAGE_KEY, JSON.stringify(mainInvoices));
+    } else {
+        mainInvoices = mainInvoices.map(inv => ({
+            ...inv,
+            receivedDate: inv.receivedDate || (inv.received > 0 ? inv.date : '')
+        }));
+    }
+
+    let subContractors = JSON.parse(localStorage.getItem(SUB_STORAGE_KEY)) || [];
+    subContractors = subContractors.map(sub => ({
+        ...sub,
+        invoices: Array.isArray(sub.invoices) ? sub.invoices.map(inv => ({
+            ...inv,
+            receivedDate: inv.receivedDate || (inv.received > 0 ? inv.date : '')
+        })) : []
+    }));
+
+    let hrData = JSON.parse(localStorage.getItem(HR_STORAGE_KEY));
+    if (!hrData || typeof hrData !== 'object') {
+        hrData = JSON.parse(JSON.stringify(defaultHrData));
+    } else {
+        hrData.adminStaff = Array.isArray(hrData.adminStaff) ? hrData.adminStaff : [];
+        hrData.operationStaff = Array.isArray(hrData.operationStaff) ? hrData.operationStaff : [];
+        hrData.safetyWears = (hrData.safetyWears && typeof hrData.safetyWears === 'object') ? hrData.safetyWears : {};
+        hrData.vacations = Array.isArray(hrData.vacations) ? hrData.vacations : [];
+        hrData.advances = Array.isArray(hrData.advances) ? hrData.advances : [];
+        hrData.timesheet = (hrData.timesheet && typeof hrData.timesheet === 'object') ? hrData.timesheet : {};
+    }
+
+    let currentSubConId = null;
+    let activeTab = 'dashboard';
+    let activeHrSubTab = 'admin';
+    let editingInvoiceId = null;
+    let editingStaffId = { admin: null, operation: null };
+    let editingSafetyEmpId = null;
+    let editingVacationId = null;
+    let editingAdvanceId = null;
+
+    function saveData() {
+        localStorage.setItem(MAIN_STORAGE_KEY, JSON.stringify(mainInvoices));
+        localStorage.setItem(SUB_STORAGE_KEY, JSON.stringify(subContractors));
+        localStorage.setItem(HR_STORAGE_KEY, JSON.stringify(hrData));
+    }
+
+    function getTodayDateStr() {
+        return new Date().toISOString().slice(0, 10);
+    }
+
+    function getActiveSubContractor() {
+        if (!currentSubConId) return null;
+        return subContractors.find(s => s.id === currentSubConId) || null;
+    }
+
+    function getScopeLabel() {
+        const sub = getActiveSubContractor();
+        return sub ? `Sub-Contractor: ${sub.name}` : 'Main Account (MSQ ERP)';
+    }
+
+    function getSafeFilePrefix() {
+        const sub = getActiveSubContractor();
+        const raw = sub ? `MSQ_${sub.name}` : 'MSQ_Main';
+        return raw.replace(/[^a-zA-Z0-9_-]+/g, '_');
+    }
+
+    function getCurrentInvoices() {
+        const sub = getActiveSubContractor();
+        return sub ? sub.invoices : mainInvoices;
+    }
+
+    function setCurrentInvoices(updatedList) {
+        const sub = getActiveSubContractor();
+        if (sub) {
+            sub.invoices = updatedList;
+        } else {
+            mainInvoices = updatedList;
+        }
+    }
+
+    function updateScopeUI() {
+        const sub = getActiveSubContractor();
+        const banner = document.getElementById('scopeBanner');
+        const dashTitle = document.getElementById('dashboardTitle');
+        const pendingTitle = document.getElementById('pendingTitle');
+
+        if (sub) {
+            banner.style.display = 'flex';
+            document.getElementById('activeSubConTitle').innerText = sub.name;
+            dashTitle.innerText = `Financial Overview - ${sub.name}`;
+            pendingTitle.innerText = `Pending Summary - ${sub.name}`;
+        } else {
+            banner.style.display = 'none';
+            dashTitle.innerText = 'Financial Overview';
+            pendingTitle.innerText = 'All Companies Pending Summary';
+        }
+    }
+
+    function handleNavClick(tabId) {
+        if (tabId === 'subcontractors') {
+            currentSubConId = null;
+        }
+        cancelInvoiceEdit();
+        switchTab(tabId);
+    }
+
+    function switchTab(tabId) {
+        activeTab = tabId;
+        updateScopeUI();
+
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.navbar .nav-item').forEach(n => n.classList.remove('active'));
+
+        document.getElementById(tabId).classList.add('active');
+        document.getElementById(`nav-${tabId}`).classList.add('active');
+
+        if (tabId === 'dashboard') updateDashboard();
+        if (tabId === 'invoices') renderInvoices();
+        if (tabId === 'statements') {
+            updateCompanyDropdown();
+            generateStatement();
+        }
+        if (tabId === 'pending') generatePendingSummary();
+        if (tabId === 'subcontractors') renderSubContractors();
+        if (tabId === 'hr') renderHrSection(activeHrSubTab);
+    }
+
+    function switchHrSubTab(subTab) {
+        activeHrSubTab = subTab;
+        document.querySelectorAll('.hr-subtab').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.hr-section').forEach(sec => sec.classList.remove('active'));
+
+        document.getElementById(`hr-tab-${subTab}`).classList.add('active');
+        document.getElementById(`hr-sec-${subTab}`).classList.add('active');
+
+        renderHrSection(subTab);
+    }
+
+    function renderHrSection(subTab) {
+        if (subTab === 'admin') {
+            previewVacationDue('admin');
+            renderStaffTable('admin');
+        } else if (subTab === 'operation') {
+            previewVacationDue('operation');
+            renderStaffTable('operation');
+        } else if (subTab === 'safety') {
+            renderSafetyWears();
+        } else if (subTab === 'vacation') {
+            populateHrEmployeeDropdown('vacEmpSelect');
+            onVacationEmployeeOrDateChange(true);
+            renderVacations();
+        } else if (subTab === 'advance') {
+            populateHrEmployeeDropdown('advEmpSelect');
+            renderAdvances();
+        } else if (subTab === 'timesheet') {
+            initTimesheetMonthDefault();
+            renderTimesheet();
+        }
+    }
+
+    // ================= DATE HELPERS FOR HR =================
+    function addMonthsToDateStr(dateStr, monthsToAdd) {
+        if (!dateStr) return '';
+        const parts = dateStr.split('-');
+        if (parts.length !== 3) return '';
+        const y = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10) - 1;
+        const d = parseInt(parts[2], 10);
+        if (isNaN(y) || isNaN(m) || isNaN(d)) return '';
+
+        const targetFirst = new Date(y, m + monthsToAdd, 1);
+        const maxDayInTargetMonth = new Date(targetFirst.getFullYear(), targetFirst.getMonth() + 1, 0).getDate();
+        const finalDay = Math.min(d, maxDayInTargetMonth);
+
+        const outY = targetFirst.getFullYear();
+        const outM = String(targetFirst.getMonth() + 1).padStart(2, '0');
+        const outD = String(finalDay).padStart(2, '0');
+        return `${outY}-${outM}-${outD}`;
+    }
+
+    function addYearsToDateStr(dateStr, yearsToAdd) {
+        return addMonthsToDateStr(dateStr, yearsToAdd * 12);
+    }
+
+    function calculateVacationDueDate(joiningDate, lastVacationDate) {
+        const baseDate = (lastVacationDate && lastVacationDate.trim() !== '') ? lastVacationDate.trim() : (joiningDate || '').trim();
+        if (!baseDate) return '';
+        return addYearsToDateStr(baseDate, 2);
+    }
+
+    function previewVacationDue(dept) {
+        const joinVal = document.getElementById(`${dept}EmpJoin`).value;
+        const lastVacVal = document.getElementById(`${dept}EmpLastVac`).value;
+        const dueDate = calculateVacationDueDate(joinVal, lastVacVal);
+        document.getElementById(`${dept}EmpVacDuePreview`).innerText = dueDate ? `${dueDate} (+2 Yrs)` : '-';
+    }
+
+    function readImageFileAsDataUrl(fileInput) {
+        return new Promise((resolve) => {
+            const file = fileInput && fileInput.files && fileInput.files[0];
+            if (!file) {
+                resolve(null);
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                resolve(evt.target.result);
+            };
+            reader.onerror = function() {
+                resolve(null);
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function getAllHrEmployees() {
+        const adminList = hrData.adminStaff.map(e => ({ ...e, dept: 'Admin Staff', deptKey: 'admin' }));
+        const opList = hrData.operationStaff.map(e => ({ ...e, dept: 'Operation Staff', deptKey: 'operation' }));
+        return [...adminList, ...opList];
+    }
+
+    function findHrEmployeeRecordById(empId) {
+        const adminMatch = hrData.adminStaff.find(e => String(e.id) === String(empId));
+        if (adminMatch) return { emp: adminMatch, dept: 'Admin Staff', deptKey: 'admin' };
+        const opMatch = hrData.operationStaff.find(e => String(e.id) === String(empId));
+        if (opMatch) return { emp: opMatch, dept: 'Operation Staff', deptKey: 'operation' };
+        return null;
+    }
+
+    function getStaffArrayByDept(dept) {
+        return dept === 'admin' ? hrData.adminStaff : hrData.operationStaff;
+    }
+
+    function setStaffArrayByDept(dept, arr) {
+        if (dept === 'admin') hrData.adminStaff = arr;
+        else hrData.operationStaff = arr;
+    }
+
+    async function handleStaffSubmit(e, dept) {
+        e.preventDefault();
+        const name = document.getElementById(`${dept}EmpName`).value.trim();
+        const designation = document.getElementById(`${dept}EmpDesig`).value.trim();
+        const dob = document.getElementById(`${dept}EmpDob`).value;
+        const joiningDate = document.getElementById(`${dept}EmpJoin`).value;
+        const lastVacationDate = document.getElementById(`${dept}EmpLastVac`).value;
+
+        if (!name || !designation || !dob || !joiningDate) return;
+
+        const uploadedPhoto = await readImageFileAsDataUrl(document.getElementById(`${dept}EmpPic`));
+        const list = getStaffArrayByDept(dept);
+
+        if (editingStaffId[dept] !== null) {
+            const existing = list.find(item => item.id === editingStaffId[dept]);
+            if (existing) {
+                existing.name = name;
+                existing.designation = designation;
+                existing.dob = dob;
+                existing.joiningDate = joiningDate;
+                existing.lastVacationDate = lastVacationDate;
+                if (uploadedPhoto) existing.photo = uploadedPhoto;
+            }
+            cancelStaffEdit(dept);
+        } else {
+            list.push({
+                id: Date.now() + Math.floor(Math.random() * 1000),
+                name,
+                designation,
+                dob,
+                joiningDate,
+                lastVacationDate,
+                photo: uploadedPhoto || ''
+            });
+            document.getElementById(`${dept}StaffForm`).reset();
+            previewVacationDue(dept);
+        }
+
+        setStaffArrayByDept(dept, list);
+        saveData();
+        renderStaffTable(dept);
+        renderSafetyWears();
+        populateHrEmployeeDropdown('vacEmpSelect');
+        populateHrEmployeeDropdown('advEmpSelect');
+        renderTimesheet();
+    }
+
+    function startEditStaff(dept, id) {
+        const list = getStaffArrayByDept(dept);
+        const emp = list.find(item => item.id === id);
+        if (!emp) return;
+
+        editingStaffId[dept] = id;
+        document.getElementById(`${dept}EmpName`).value = emp.name;
+        document.getElementById(`${dept}EmpDesig`).value = emp.designation;
+        document.getElementById(`${dept}EmpDob`).value = emp.dob;
+        document.getElementById(`${dept}EmpJoin`).value = emp.joiningDate;
+        document.getElementById(`${dept}EmpLastVac`).value = emp.lastVacationDate || '';
+        document.getElementById(`${dept}EmpPic`).value = '';
+
+        previewVacationDue(dept);
+
+        const labelDept = dept === 'admin' ? 'Admin' : 'Operation';
+        document.getElementById(`${dept}SubmitBtn`).innerText = `Update ${labelDept} Employee`;
+        document.getElementById(`${dept}CancelBtn`).style.display = 'inline-block';
+        document.getElementById(`${dept}StaffForm`).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function cancelStaffEdit(dept) {
+        editingStaffId[dept] = null;
+        const form = document.getElementById(`${dept}StaffForm`);
+        if (form) form.reset();
+        const labelDept = dept === 'admin' ? 'Admin' : 'Operation';
+        document.getElementById(`${dept}SubmitBtn`).innerText = `Save ${labelDept} Employee`;
+        document.getElementById(`${dept}CancelBtn`).style.display = 'none';
+        previewVacationDue(dept);
+    }
+
+    function deleteStaff(dept, id) {
+        if (!confirm('Are you sure you want to delete this employee?')) return;
+        if (editingStaffId[dept] === id) cancelStaffEdit(dept);
+        const updated = getStaffArrayByDept(dept).filter(item => item.id !== id);
+        setStaffArrayByDept(dept, updated);
+        delete hrData.safetyWears[id];
+        saveData();
+        renderStaffTable(dept);
+        renderSafetyWears();
+        populateHrEmployeeDropdown('vacEmpSelect');
+        populateHrEmployeeDropdown('advEmpSelect');
+        renderTimesheet();
+    }
+
+    function getInitials(name) {
+        const parts = (name || '').trim().split(/\s+/);
+        if (parts.length === 0 || !parts[0]) return 'EMP';
+        if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function renderStaffTable(dept) {
+        const tbody = document.querySelector(`#${dept}StaffTable tbody`);
+        const list = getStaffArrayByDept(dept);
+        tbody.innerHTML = '';
+
+        if (list.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#666;">No ${dept} staff added yet.</td></tr>`;
+            return;
+        }
+
+        list.forEach(emp => {
+            const vacDue = calculateVacationDueDate(emp.joiningDate, emp.lastVacationDate) || '-';
+            const avatarHtml = emp.photo
+                ? `<img src="${emp.photo}" alt="${escapeHtml(emp.name)}" class="emp-avatar">`
+                : `<div class="emp-avatar-placeholder">${escapeHtml(getInitials(emp.name))}</div>`;
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${avatarHtml}</td>
+                <td><strong>${escapeHtml(emp.name)}</strong></td>
+                <td>${escapeHtml(emp.designation)}</td>
+                <td>${escapeHtml(emp.dob)}</td>
+                <td>${escapeHtml(emp.joiningDate)}</td>
+                <td>${escapeHtml(emp.lastVacationDate || '-')}</td>
+                <td><strong>${escapeHtml(vacDue)}</strong></td>
+                <td>
+                    <div class="action-btns">
+                        <button type="button" class="btn-edit btn-sm" onclick="startEditStaff('${dept}', ${emp.id})">Edit</button>
+                        <button type="button" class="btn-danger btn-sm" onclick="deleteStaff('${dept}', ${emp.id})">Delete</button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // ================= SAFETY WEARS =================
+    function onSafetyDateChange(empId) {
+        const shoesDate = document.getElementById(`shoes-date-${empId}`).value;
+        const helmetDate = document.getElementById(`helmet-date-${empId}`).value;
+
+        const shoesNext = shoesDate ? addMonthsToDateStr(shoesDate, 6) : '-';
+        const helmetNext = helmetDate ? addMonthsToDateStr(helmetDate, 6) : '-';
+
+        document.getElementById(`shoes-next-${empId}`).innerText = shoesNext;
+        document.getElementById(`helmet-next-${empId}`).innerText = helmetNext;
+    }
+
+    function saveSafetyWearRow(empId) {
+        const shoesDate = document.getElementById(`shoes-date-${empId}`).value;
+        const helmetDate = document.getElementById(`helmet-date-${empId}`).value;
+
+        const shoesNextDue = shoesDate ? addMonthsToDateStr(shoesDate, 6) : '';
+        const helmetNextDue = helmetDate ? addMonthsToDateStr(helmetDate, 6) : '';
+
+        hrData.safetyWears[empId] = {
+            shoesDate,
+            shoesNextDue,
+            helmetDate,
+            helmetNextDue
+        };
+        saveData();
+        renderSafetyWears();
+        alert('Safety wear record saved (Next due date set +6 months).');
+    }
+
+    function startEditSafetyWear(empId) {
+        const found = findHrEmployeeRecordById(empId);
+        if (!found) return;
+        editingSafetyEmpId = empId;
+        const rec = hrData.safetyWears[empId] || {};
+        document.getElementById('safetyEditEmpName').innerText = `${found.emp.name} (${found.dept})`;
+        document.getElementById('editSafetyShoesDate').value = rec.shoesDate || '';
+        document.getElementById('editSafetyHelmetDate').value = rec.helmetDate || '';
+        previewSafetyEditDates();
+        const form = document.getElementById('safetyEditForm');
+        form.style.display = 'block';
+        form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function previewSafetyEditDates() {
+        const sDate = document.getElementById('editSafetyShoesDate').value;
+        const hDate = document.getElementById('editSafetyHelmetDate').value;
+        document.getElementById('editSafetyShoesNextPreview').innerText = sDate ? addMonthsToDateStr(sDate, 6) : '-';
+        document.getElementById('editSafetyHelmetNextPreview').innerText = hDate ? addMonthsToDateStr(hDate, 6) : '-';
+    }
+
+    function handleSafetyFormSubmit(e) {
+        e.preventDefault();
+        if (editingSafetyEmpId === null) return;
+        const shoesDate = document.getElementById('editSafetyShoesDate').value;
+        const helmetDate = document.getElementById('editSafetyHelmetDate').value;
+        hrData.safetyWears[editingSafetyEmpId] = {
+            shoesDate,
+            shoesNextDue: shoesDate ? addMonthsToDateStr(shoesDate, 6) : '',
+            helmetDate,
+            helmetNextDue: helmetDate ? addMonthsToDateStr(helmetDate, 6) : ''
+        };
+        saveData();
+        cancelSafetyEdit();
+        renderSafetyWears();
+    }
+
+    function cancelSafetyEdit() {
+        editingSafetyEmpId = null;
+        const form = document.getElementById('safetyEditForm');
+        if (form) {
+            form.reset();
+            form.style.display = 'none';
+        }
+        document.getElementById('editSafetyShoesNextPreview').innerText = '-';
+        document.getElementById('editSafetyHelmetNextPreview').innerText = '-';
+    }
+
+    function renderSafetyWears() {
+        const tbody = document.querySelector('#safetyWearsTable tbody');
+        const allEmps = getAllHrEmployees();
+        tbody.innerHTML = '';
+
+        if (allEmps.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#666;">Please add employees in Admin Staff or Operation Staff first.</td></tr>`;
+            return;
+        }
+
+        allEmps.forEach(emp => {
+            const rec = hrData.safetyWears[emp.id] || {};
+            const shoesDate = rec.shoesDate || '';
+            const helmetDate = rec.helmetDate || '';
+            const shoesNext = shoesDate ? addMonthsToDateStr(shoesDate, 6) : '-';
+            const helmetNext = helmetDate ? addMonthsToDateStr(helmetDate, 6) : '-';
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${escapeHtml(emp.name)}</strong></td>
+                <td><span class="badge-role">${escapeHtml(emp.dept)}</span></td>
+                <td>${escapeHtml(emp.designation)}</td>
+                <td><input type="date" id="shoes-date-${emp.id}" value="${escapeHtml(shoesDate)}" onchange="onSafetyDateChange(${emp.id})"></td>
+                <td><strong id="shoes-next-${emp.id}">${escapeHtml(shoesNext)}</strong></td>
+                <td><input type="date" id="helmet-date-${emp.id}" value="${escapeHtml(helmetDate)}" onchange="onSafetyDateChange(${emp.id})"></td>
+                <td><strong id="helmet-next-${emp.id}">${escapeHtml(helmetNext)}</strong></td>
+                <td>
+                    <div class="action-btns">
+                        <button type="button" class="btn-sm" onclick="saveSafetyWearRow(${emp.id})">Save</button>
+                        <button type="button" class="btn-edit btn-sm" onclick="startEditSafetyWear(${emp.id})">Edit</button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // ================= VACATION APPLY (+2 YEARS CYCLE LOGIC) =================
+    function populateHrEmployeeDropdown(selectId) {
+        const sel = document.getElementById(selectId);
+        if (!sel) return;
+        const prev = sel.value;
+        const allEmps = getAllHrEmployees();
+        sel.innerHTML = '<option value="">-- Select Employee --</option>';
+        allEmps.forEach(emp => {
+            const opt = document.createElement('option');
+            opt.value = String(emp.id);
+            opt.textContent = `${emp.name} (${emp.dept})`;
+            if (String(emp.id) === prev) opt.selected = true;
+            sel.appendChild(opt);
+        });
+    }
+
+    function onVacationEmployeeOrDateChange(autoFillDue = false) {
+        const empIdStr = document.getElementById('vacEmpSelect').value;
+        const noteEl = document.getElementById('vacEmployeeInfoNote');
+        const annualInput = document.getElementById('vacAnnualDate');
+
+        if (!empIdStr) {
+            noteEl.innerText = '';
+            return;
+        }
+
+        const found = findHrEmployeeRecordById(empIdStr);
+        if (!found) {
+            noteEl.innerText = '';
+            return;
+        }
+
+        const suggestedDue = calculateVacationDueDate(found.emp.joiningDate, found.emp.lastVacationDate);
+        const sourceLabel = found.emp.lastVacationDate ? `Last Vacation: ${found.emp.lastVacationDate}` : `Joining: ${found.emp.joiningDate}`;
+        noteEl.innerText = `${sourceLabel} → Suggested +2 Yrs: ${suggestedDue || '-'}`;
+
+        if (autoFillDue && suggestedDue) {
+            annualInput.value = suggestedDue;
+        }
+    }
+
+    function onVacationAnnualDateTyped() {
+        const annualInput = document.getElementById('vacAnnualDate');
+        const val = annualInput.value;
+        if (!val) return;
+        const parts = val.split('-');
+        if (parts.length !== 3) return;
+        const enteredYear = parseInt(parts[0], 10);
+        if (isNaN(enteredYear)) return;
+
+        const adjusted = addYearsToDateStr(val, 2);
+        if (adjusted && adjusted !== val) {
+            annualInput.value = adjusted;
+        }
+    }
+
+    function handleVacationSubmit(e) {
+        e.preventDefault();
+        const empIdStr = document.getElementById('vacEmpSelect').value;
+        const appDate = document.getElementById('vacAppDate').value;
+        const annualDate = document.getElementById('vacAnnualDate').value;
+
+        if (!empIdStr || !appDate || !annualDate) return;
+
+        const found = findHrEmployeeRecordById(empIdStr);
+        if (!found) {
+            alert('Please select a valid employee.');
+            return;
+        }
+
+        found.emp.lastVacationDate = annualDate;
+        renderStaffTable(found.deptKey);
+        previewVacationDue(found.deptKey);
+
+        if (editingVacationId !== null) {
+            const target = hrData.vacations.find(v => v.id === editingVacationId);
+            if (target) {
+                target.empId = found.emp.id;
+                target.empName = found.emp.name;
+                target.dept = found.dept;
+                target.appDate = appDate;
+                target.annualDate = annualDate;
+            }
+            cancelVacationEdit();
+        } else {
+            hrData.vacations.push({
+                id: Date.now() + Math.floor(Math.random() * 1000),
+                empId: found.emp.id,
+                empName: found.emp.name,
+                dept: found.dept,
+                appDate,
+                annualDate
+            });
+            document.getElementById('vacationForm').reset();
+            document.getElementById('vacEmployeeInfoNote').innerText = '';
+        }
+
+        saveData();
+        renderVacations();
+    }
+
+    function startEditVacation(id) {
+        const rec = hrData.vacations.find(v => v.id === id);
+        if (!rec) return;
+        editingVacationId = id;
+        populateHrEmployeeDropdown('vacEmpSelect');
+        document.getElementById('vacEmpSelect').value = String(rec.empId);
+        document.getElementById('vacAppDate').value = rec.appDate;
+        document.getElementById('vacAnnualDate').value = rec.annualDate;
+        onVacationEmployeeOrDateChange(false);
+
+        document.getElementById('vacationSubmitBtn').innerText = 'Update Vacation Application';
+        document.getElementById('vacationCancelBtn').style.display = 'inline-block';
+        document.getElementById('vacationForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function cancelVacationEdit() {
+        editingVacationId = null;
+        const form = document.getElementById('vacationForm');
+        if (form) form.reset();
+        document.getElementById('vacEmployeeInfoNote').innerText = '';
+        document.getElementById('vacationSubmitBtn').innerText = 'Submit Vacation Application';
+        document.getElementById('vacationCancelBtn').style.display = 'none';
+    }
+
+    function deleteVacation(id) {
+        if (!confirm('Delete this vacation record?')) return;
+        if (editingVacationId === id) cancelVacationEdit();
+        hrData.vacations = hrData.vacations.filter(v => v.id !== id);
+        saveData();
+        renderVacations();
+    }
+
+    function renderVacations() {
+        const tbody = document.querySelector('#vacationTable tbody');
+        tbody.innerHTML = '';
+
+        if (hrData.vacations.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#666;">No vacation applications submitted yet.</td></tr>`;
+            return;
+        }
+
+        hrData.vacations.forEach(v => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${escapeHtml(v.empName)}</strong></td>
+                <td><span class="badge-role">${escapeHtml(v.dept)}</span></td>
+                <td>${escapeHtml(v.appDate)}</td>
+                <td><strong>${escapeHtml(v.annualDate)}</strong></td>
+                <td>
+                    <div class="action-btns">
+                        <button type="button" class="btn-edit btn-sm" onclick="startEditVacation(${v.id})">Edit</button>
+                        <button type="button" class="btn-danger btn-sm" onclick="deleteVacation(${v.id})">Delete</button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // ================= ADVANCE APPLY =================
+    function handleAdvanceSubmit(e) {
+        e.preventDefault();
+        const empIdStr = document.getElementById('advEmpSelect').value;
+        const advDate = document.getElementById('advDate').value;
+        const amount = parseFloat(document.getElementById('advAmount').value);
+        const paid = parseFloat(document.getElementById('advPaid').value);
+
+        if (!empIdStr || !advDate || isNaN(amount) || isNaN(paid) || amount < 0 || paid < 0) return;
+
+        const found = findHrEmployeeRecordById(empIdStr);
+        if (!found) {
+            alert('Please select a valid employee.');
+            return;
+        }
+
+        if (editingAdvanceId !== null) {
+            const target = hrData.advances.find(a => a.id === editingAdvanceId);
+            if (target) {
+                target.empId = found.emp.id;
+                target.empName = found.emp.name;
+                target.dept = found.dept;
+                target.advDate = advDate;
+                target.amount = amount;
+                target.paid = paid;
+            }
+            cancelAdvanceEdit();
+        } else {
+            hrData.advances.push({
+                id: Date.now() + Math.floor(Math.random() * 1000),
+                empId: found.emp.id,
+                empName: found.emp.name,
+                dept: found.dept,
+                advDate,
+                amount,
+                paid
+            });
+            document.getElementById('advanceForm').reset();
+            document.getElementById('advPaid').value = '0.00';
+        }
+
+        saveData();
+        renderAdvances();
+    }
+
+    function startEditAdvance(id) {
+        const rec = hrData.advances.find(a => a.id === id);
+        if (!rec) return;
+        editingAdvanceId = id;
+        populateHrEmployeeDropdown('advEmpSelect');
+        document.getElementById('advEmpSelect').value = String(rec.empId);
+        document.getElementById('advDate').value = rec.advDate;
+        document.getElementById('advAmount').value = rec.amount;
+        document.getElementById('advPaid').value = rec.paid;
+
+        document.getElementById('advanceSubmitBtn').innerText = 'Update Advance Record';
+        document.getElementById('advanceCancelBtn').style.display = 'inline-block';
+        document.getElementById('advanceForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function cancelAdvanceEdit() {
+        editingAdvanceId = null;
+        const form = document.getElementById('advanceForm');
+        if (form) form.reset();
+        document.getElementById('advPaid').value = '0.00';
+        document.getElementById('advanceSubmitBtn').innerText = 'Save Advance Record';
+        document.getElementById('advanceCancelBtn').style.display = 'none';
+    }
+
+    function updateAdvancePaid(id) {
+        const rec = hrData.advances.find(a => a.id === id);
+        if (!rec) return;
+        const inputEl = document.getElementById(`adv-paid-input-${id}`);
+        const newPaid = parseFloat(inputEl.value);
+        if (isNaN(newPaid) || newPaid < 0) {
+            alert('Please enter a valid paid amount.');
+            return;
+        }
+        rec.paid = newPaid;
+        saveData();
+        renderAdvances();
+    }
+
+    function deleteAdvance(id) {
+        if (!confirm('Delete this advance record?')) return;
+        if (editingAdvanceId === id) cancelAdvanceEdit();
+        hrData.advances = hrData.advances.filter(a => a.id !== id);
+        saveData();
+        renderAdvances();
+    }
+
+    function renderAdvances() {
+        const tbody = document.querySelector('#advanceTable tbody');
+        tbody.innerHTML = '';
+
+        if (hrData.advances.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#666;">No advance records added yet.</td></tr>`;
+            return;
+        }
+
+        hrData.advances.forEach(a => {
+            const balance = a.amount - a.paid;
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${escapeHtml(a.empName)}</strong></td>
+                <td><span class="badge-role">${escapeHtml(a.dept)}</span></td>
+                <td>${escapeHtml(a.advDate)}</td>
+                <td>${a.amount.toFixed(2)}</td>
+                <td><input type="number" step="0.01" class="payment-input" id="adv-paid-input-${a.id}" value="${a.paid.toFixed(2)}"></td>
+                <td><strong class="${balance <= 0 ? 'status-paid' : 'status-pending'}">${balance.toFixed(2)}</strong></td>
+                <td><button type="button" class="btn-sm" onclick="updateAdvancePaid(${a.id})">Update</button></td>
+                <td>
+                    <div class="action-btns">
+                        <button type="button" class="btn-edit btn-sm" onclick="startEditAdvance(${a.id})">Edit</button>
+                        <button type="button" class="btn-danger btn-sm" onclick="deleteAdvance(${a.id})">Delete</button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // ================= TIMESHEET (ALL ADDED STAFF - MONTHLY) =================
+    function getTimesheetStaffList() {
+        const opList = (hrData.operationStaff || []).map(e => ({
+            ...e,
+            dept: 'Operation',
+            deptKey: 'operation'
+        }));
+        const adminList = (hrData.adminStaff || []).map(e => ({
+            ...e,
+            dept: 'Admin',
+            deptKey: 'admin'
+        }));
+        return [...opList, ...adminList];
+    }
+
+    function normalizeAttendanceCode(rawVal) {
+        const clean = String(rawVal || '').trim().toUpperCase();
+        if (clean === 'P' || clean === 'PR' || clean === 'PRESENT') return 'P';
+        if (clean === 'AB' || clean === 'A' || clean === 'ABS' || clean === 'ABSENT') return 'AB';
+        return clean;
+    }
+
+    function applyAttendanceStyle(inputEl, code) {
+        inputEl.classList.remove('att-p', 'att-ab', 'att-other');
+        if (code === 'P') inputEl.classList.add('att-p');
+        else if (code === 'AB') inputEl.classList.add('att-ab');
+        else if (code) inputEl.classList.add('att-other');
+    }
+
+    function updateRowAttendanceSummary(ym, empId, daysCount) {
+        const empDays = (hrData.timesheet[ym] && hrData.timesheet[ym][empId]) || {};
+        let pCount = 0;
+        let abCount = 0;
+
+        for (let d = 1; d <= daysCount; d++) {
+            const st = normalizeAttendanceCode(empDays[d] || '');
+            if (st === 'P') pCount++;
+            if (st === 'AB') abCount++;
+        }
+
+        const pCell = document.getElementById(`ts-p-count-${empId}`);
+        const abCell = document.getElementById(`ts-ab-count-${empId}`);
+        if (pCell) pCell.innerText = pCount;
+        if (abCell) abCell.innerText = abCount;
+    }
+
+    function initTimesheetMonthDefault() {
+        const el = document.getElementById('tsMonthSelect');
+        if (!el.value) {
+            const now = new Date();
+            const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            el.value = ym;
+        }
+    }
+
+    function getDaysInYearMonth(ymStr) {
+        if (!ymStr || !ymStr.includes('-')) return 30;
+        const [yStr, mStr] = ymStr.split('-');
+        const y = parseInt(yStr, 10);
+        const m = parseInt(mStr, 10);
+        if (isNaN(y) || isNaN(m)) return 30;
+        return new Date(y, m, 0).getDate();
+    }
+
+    function onTimesheetInputChange(ym, empId, day, inputEl, daysCount) {
+        const normalized = normalizeAttendanceCode(inputEl.value);
+        inputEl.value = normalized;
+        applyAttendanceStyle(inputEl, normalized);
+
+        if (!hrData.timesheet[ym]) hrData.timesheet[ym] = {};
+        if (!hrData.timesheet[ym][empId]) hrData.timesheet[ym][empId] = {};
+
+        if (normalized) {
+            hrData.timesheet[ym][empId][day] = normalized;
+        } else {
+            delete hrData.timesheet[ym][empId][day];
+        }
+        saveData();
+        updateRowAttendanceSummary(ym, empId, daysCount);
+    }
+
+    function markAllTimesheet(statusVal) {
+        initTimesheetMonthDefault();
+        const ym = document.getElementById('tsMonthSelect').value;
+        const daysCount = getDaysInYearMonth(ym);
+        const staffList = getTimesheetStaffList();
+
+        if (staffList.length === 0) {
+            alert('No employees found. Please add employees in Admin Staff or Operation Staff first.');
+            return;
+        }
+
+        const normalized = normalizeAttendanceCode(statusVal);
+        if (!hrData.timesheet[ym]) hrData.timesheet[ym] = {};
+        staffList.forEach(emp => {
+            if (!hrData.timesheet[ym][emp.id]) hrData.timesheet[ym][emp.id] = {};
+            for (let d = 1; d <= daysCount; d++) {
+                hrData.timesheet[ym][emp.id][d] = normalized;
+            }
+        });
+
+        saveData();
+        renderTimesheet();
+    }
+
+    function renderTimesheet() {
+        initTimesheetMonthDefault();
+        const ym = document.getElementById('tsMonthSelect').value;
+        const daysCount = getDaysInYearMonth(ym);
+        const staffList = getTimesheetStaffList();
+
+        const thead = document.querySelector('#timesheetTable thead');
+        const tbody = document.querySelector('#timesheetTable tbody');
+
+        let headHtml = `<tr><th class="emp-col">Employee Name</th>`;
+        for (let d = 1; d <= daysCount; d++) {
+            headHtml += `<th>${d}</th>`;
+        }
+        headHtml += `<th>Total P</th><th>Total AB</th></tr>`;
+        thead.innerHTML = headHtml;
+
+        tbody.innerHTML = '';
+        if (staffList.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="${daysCount + 3}" style="text-align:center; padding:16px; color:#666;">No employees found. Please add employees in Admin Staff or Operation Staff tab.</td></tr>`;
+            return;
+        }
+
+        const monthMap = hrData.timesheet[ym] || {};
+
+        staffList.forEach(emp => {
+            const empDays = monthMap[emp.id] || {};
+            let pCount = 0;
+            let abCount = 0;
+
+            let rowHtml = `<tr><td class="emp-col">${escapeHtml(emp.name)} <span style="font-size:10px; color:#666;">(${escapeHtml(emp.dept)})</span></td>`;
+            for (let d = 1; d <= daysCount; d++) {
+                const status = normalizeAttendanceCode(empDays[d] || '');
+                if (status === 'P') pCount++;
+                if (status === 'AB') abCount++;
+
+                const colorClass = status === 'P' ? 'att-p' : (status === 'AB' ? 'att-ab' : (status ? 'att-other' : ''));
+                rowHtml += `
+                    <td>
+                        <input
+                            type="text"
+                            maxlength="3"
+                            list="attendanceCodesList"
+                            class="att-cell-input ${colorClass}"
+                            value="${escapeHtml(status)}"
+                            placeholder="-"
+                            onchange="onTimesheetInputChange('${ym}', ${emp.id}, ${d}, this, ${daysCount})"
+                            onkeydown="if(event.key === 'Enter'){ event.preventDefault(); this.blur(); }"
+                        >
+                    </td>
+                `;
+            }
+            rowHtml += `<td><strong id="ts-p-count-${emp.id}">${pCount}</strong></td><td><strong id="ts-ab-count-${emp.id}">${abCount}</strong></td></tr>`;
+            tbody.innerHTML += rowHtml;
+        });
+
+        if (!document.getElementById('attendanceCodesList')) {
+            const dl = document.createElement('datalist');
+            dl.id = 'attendanceCodesList';
+            dl.innerHTML = `<option value="P"><option value="AB">`;
+            document.body.appendChild(dl);
+        }
+    }
+
+    // ================= SUB-CONTRACTORS & INVOICES =================
+    function addSubContractor() {
+        const input = document.getElementById('subConName');
+        const name = input.value.trim();
+        if (!name) return;
+
+        subContractors.push({
+            id: Date.now(),
+            name: name,
+            invoices: []
+        });
+        saveData();
+        input.value = '';
+        renderSubContractors();
+    }
+
+    function deleteSubContractor(id) {
+        if (!confirm('Are you sure you want to delete this sub-contractor?')) return;
+        subContractors = subContractors.filter(s => s.id !== id);
+        if (currentSubConId === id) {
+            currentSubConId = null;
+        }
+        saveData();
+        renderSubContractors();
+    }
+
+    function enterSubContractor(id) {
+        const sub = subContractors.find(s => s.id === id);
+        if (!sub) return;
+        currentSubConId = id;
+        editingInvoiceId = null;
+        resetDashboardFilters(false);
+        switchTab('dashboard');
+    }
+
+    function exitSubContractorToList() {
+        currentSubConId = null;
+        cancelInvoiceEdit();
+        switchTab('subcontractors');
+    }
+
+    function renderSubContractors() {
+        const list = document.getElementById('subContractorList');
+        list.innerHTML = '';
+        if (subContractors.length === 0) {
+            list.innerHTML = '<p>No sub-contractors added yet.</p>';
+            return;
+        }
+
+        subContractors.forEach(sub => {
+            const card = document.createElement('div');
+            card.className = 'subcontractor-card';
+            card.innerHTML = `
+                <div style="font-size: 18px; font-weight: bold;">${escapeHtml(sub.name)}</div>
+                <div style="display: flex; gap: 8px;">
+                    <button onclick="enterSubContractor(${sub.id})">Manage</button>
+                    <button class="btn-danger" onclick="deleteSubContractor(${sub.id})">Delete</button>
+                </div>
+            `;
+            list.appendChild(card);
+        });
+    }
+
+    function onInvoiceReceivedChange() {
+        const recVal = parseFloat(document.getElementById('invRec').value);
+        const recDateInput = document.getElementById('invRecDate');
+        if (!isNaN(recVal) && recVal > 0 && !recDateInput.value) {
+            recDateInput.value = getTodayDateStr();
+        }
+    }
+
+    function startEditInvoice(id) {
+        const inv = getCurrentInvoices().find(i => i.id === id);
+        if (!inv) return;
+
+        editingInvoiceId = id;
+        document.getElementById('invDate').value = inv.date;
+        document.getElementById('invNum').value = inv.number;
+        document.getElementById('invComp').value = inv.company;
+        document.getElementById('invTotal').value = inv.total;
+        document.getElementById('invRec').value = inv.received;
+        document.getElementById('invRecDate').value = inv.receivedDate || '';
+
+        document.getElementById('invoiceSubmitBtn').innerText = 'Update Invoice';
+        document.getElementById('cancelEditBtn').style.display = 'inline-block';
+        document.getElementById('invoiceForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function cancelInvoiceEdit() {
+        editingInvoiceId = null;
+        const form = document.getElementById('invoiceForm');
+        if (form) form.reset();
+        document.getElementById('invRec').value = '0.00';
+        document.getElementById('invRecDate').value = '';
+        document.getElementById('invoiceSubmitBtn').innerText = 'Save Invoice';
+        document.getElementById('cancelEditBtn').style.display = 'none';
+    }
+
+    document.getElementById('invoiceForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const total = parseFloat(document.getElementById('invTotal').value);
+        const received = parseFloat(document.getElementById('invRec').value);
+        let receivedDate = document.getElementById('invRecDate').value;
+        if (isNaN(total) || isNaN(received) || total < 0 || received < 0) return;
+
+        if (received > 0 && !receivedDate) {
+            receivedDate = getTodayDateStr();
+        } else if (received === 0) {
+            receivedDate = '';
+        }
+
+        const currentList = getCurrentInvoices();
+
+        if (editingInvoiceId !== null) {
+            const target = currentList.find(i => i.id === editingInvoiceId);
+            if (target) {
+                target.date = document.getElementById('invDate').value;
+                target.number = document.getElementById('invNum').value.trim();
+                target.company = document.getElementById('invComp').value.trim();
+                target.total = total;
+                target.received = received;
+                target.receivedDate = receivedDate;
+                target.pending = total - received;
+            }
+            cancelInvoiceEdit();
+        } else {
+            const inv = {
+                id: Date.now(),
+                date: document.getElementById('invDate').value,
+                number: document.getElementById('invNum').value.trim(),
+                company: document.getElementById('invComp').value.trim(),
+                total: total,
+                received: received,
+                receivedDate: receivedDate,
+                pending: total - received
+            };
+            currentList.push(inv);
+            this.reset();
+            document.getElementById('invRec').value = '0.00';
+            document.getElementById('invRecDate').value = '';
+        }
+
+        setCurrentInvoices(currentList);
+        saveData();
+        renderInvoices();
+        updateDashboard();
+        updateCompanyDropdown();
+        generateStatement();
+        generatePendingSummary();
+    });
+
+    function deleteInvoice(id) {
+        if (!confirm('Are you sure you want to delete this invoice?')) return;
+        if (editingInvoiceId === id) {
+            cancelInvoiceEdit();
+        }
+        const updatedList = getCurrentInvoices().filter(i => i.id !== id);
+        setCurrentInvoices(updatedList);
+        saveData();
+        renderInvoices();
+        updateDashboard();
+        updateCompanyDropdown();
+        generateStatement();
+        generatePendingSummary();
+    }
+
+    function populateYearFilter(invoices) {
+        const yearSelect = document.getElementById('dashYearFilter');
+        const previousYear = yearSelect.value;
+        const yearsSet = new Set(['2026']);
+
+        invoices.forEach(inv => {
+            if (inv.date && inv.date.length >= 4) {
+                yearsSet.add(inv.date.substring(0, 4));
+            }
+        });
+
+        const sortedYears = Array.from(yearsSet).sort((a, b) => b.localeCompare(a));
+        yearSelect.innerHTML = '<option value="ALL">All Years</option>';
+        sortedYears.forEach(yr => {
+            const opt = document.createElement('option');
+            opt.value = yr;
+            opt.textContent = yr;
+            if (yr === previousYear) opt.selected = true;
+            yearSelect.appendChild(opt);
+        });
+    }
+
+    function resetDashboardFilters(shouldUpdate = true) {
+        document.getElementById('dashMonthFilter').value = 'ALL';
+        document.getElementById('dashYearFilter').value = 'ALL';
+        if (shouldUpdate) updateDashboard();
+    }
+
+    function updateDashboard() {
+        const invoices = getCurrentInvoices();
+        populateYearFilter(invoices);
+
+        const selectedMonth = document.getElementById('dashMonthFilter').value;
+        const selectedYear = document.getElementById('dashYearFilter').value;
+
+        const filtered = invoices.filter(inv => {
+            const dateStr = inv.date || '';
+            const year = dateStr.length >= 4 ? dateStr.substring(0, 4) : '';
+            const month = dateStr.length >= 7 ? dateStr.substring(5, 7) : '';
+
+            const monthMatch = (selectedMonth === 'ALL') || (month === selectedMonth);
+            const yearMatch = (selectedYear === 'ALL') || (year === selectedYear);
+            return monthMatch && yearMatch;
+        });
+
+        let total = 0, rec = 0, pend = 0;
+        filtered.forEach(i => {
+            total += i.total;
+            rec += i.received;
+            pend += i.pending;
+        });
+
+        document.getElementById('dash-total').innerText = total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById('dash-received').innerText = rec.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById('dash-pending').innerText = pend.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function renderInvoices() {
+        const invoices = getCurrentInvoices();
+        const tbody = document.querySelector('#invoiceTable tbody');
+        tbody.innerHTML = '';
+
+        invoices.forEach(i => {
+            const isPaid = i.pending <= 0;
+            const row = document.createElement('tr');
+            row.className = 'invoice-row';
+            row.innerHTML = `
+                <td>${escapeHtml(i.date)}</td>
+                <td class="invoice-number">${escapeHtml(i.number)}</td>
+                <td class="company-name">${escapeHtml(i.company)}</td>
+                <td>${i.total.toFixed(2)}</td>
+                <td>${i.received.toFixed(2)}</td>
+                <td>${escapeHtml(i.receivedDate || '-')}</td>
+                <td>${i.pending.toFixed(2)}</td>
+                <td><span class="${isPaid ? 'status-paid' : 'status-pending'}">${isPaid ? 'Paid' : 'Pending'}</span></td>
+                <td>
+                    <div class="action-btns">
+                        <button class="btn-edit btn-sm" onclick="startEditInvoice(${i.id})">Edit</button>
+                        <button class="btn-danger btn-sm" onclick="deleteInvoice(${i.id})">Delete</button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+        filterInvoices();
+    }
+
+    function filterInvoices() {
+        const query = document.getElementById('invoiceSearch').value.toLowerCase();
+        document.querySelectorAll('.invoice-row').forEach(row => {
+            const invNum = row.querySelector('.invoice-number').innerText.toLowerCase();
+            const compName = row.querySelector('.company-name').innerText.toLowerCase();
+            row.style.display = (invNum.includes(query) || compName.includes(query)) ? '' : 'none';
+        });
+    }
+
+    function updateCompanyDropdown() {
+        const invoices = getCurrentInvoices();
+        const select = document.getElementById('compSelect');
+        const companies = [...new Set(invoices.map(i => i.company))];
+        const previous = select.value;
+        select.innerHTML = '<option value="">-- Select Company --</option>';
+        companies.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c;
+            opt.textContent = c;
+            if (c === previous) opt.selected = true;
+            select.appendChild(opt);
+        });
+    }
+
+    function generateStatement() {
+        const invoices = getCurrentInvoices();
+        const comp = document.getElementById('compSelect').value;
+        const output = document.getElementById('statementOutput');
+        if (!comp) {
+            output.innerHTML = '';
+            return;
+        }
+
+        const compInvs = invoices.filter(i => i.company === comp);
+        let html = `
+            <div style="font-size: 18px; font-weight: bold; margin-bottom: 12px;">Client Name: ${escapeHtml(comp)}</div>
+            <table class="excel-table">
+                <thead>
+                    <tr>
+                        <th>تاريخ الفاتورة<br>Invoice Date</th>
+                        <th>رقم المرجع<br>Reference No</th>
+                        <th>مشروع<br>Project</th>
+                        <th>شهر<br>Month</th>
+                        <th>المبلغ المفوتر<br>Invoiced Amount</th>
+                        <th>المبلغ المستلم<br>Amount Received</th>
+                        <th>تاريخ الاستلام<br>Received Date</th>
+                        <th>المبلغ المعلق<br>Pending Amount</th>
+                        <th>Update</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        compInvs.forEach(i => {
+            const month = i.date && i.date.length >= 7 ? i.date.substring(5, 7) : '';
+            const defaultRecDate = i.receivedDate || (i.received > 0 ? getTodayDateStr() : '');
+            html += `
+                <tr>
+                    <td>${escapeHtml(i.date)}</td>
+                    <td>${escapeHtml(i.number)}</td>
+                    <td>General</td>
+                    <td>${escapeHtml(month)}</td>
+                    <td>${i.total.toFixed(2)}</td>
+                    <td><input type="number" step="0.01" class="payment-input" id="rec-input-${i.id}" value="${i.received}"></td>
+                    <td><input type="date" class="date-inline-input" id="rec-date-${i.id}" value="${escapeHtml(defaultRecDate)}"></td>
+                    <td id="pend-display-${i.id}">${i.pending.toFixed(2)}</td>
+                    <td><button onclick="updateInlinePayment(${i.id})">Update</button></td>
+                </tr>
+            `;
+        });
+
+        html += `</tbody></table>`;
+        output.innerHTML = html;
+    }
+
+    function updateInlinePayment(id) {
+        const invoices = getCurrentInvoices();
+        const inv = invoices.find(i => i.id === id);
+        if (!inv) return;
+
+        const newRec = parseFloat(document.getElementById(`rec-input-${id}`).value);
+        let newRecDate = document.getElementById(`rec-date-${id}`).value;
+        if (isNaN(newRec) || newRec < 0) {
+            alert('Please enter a valid amount.');
+            return;
+        }
+        if (newRec > inv.total) {
+            alert('Received amount cannot exceed total amount.');
+            return;
+        }
+
+        if (newRec > 0 && !newRecDate) {
+            newRecDate = getTodayDateStr();
+        } else if (newRec === 0) {
+            newRecDate = '';
+        }
+
+        inv.received = newRec;
+        inv.receivedDate = newRecDate;
+        inv.pending = inv.total - newRec;
+        saveData();
+        generateStatement();
+        updateDashboard();
+        generatePendingSummary();
+    }
+
+    function generatePendingSummary() {
+        const invoices = getCurrentInvoices();
+        const tbody = document.querySelector('#pendingTable tbody');
+        tbody.innerHTML = '';
+
+        const summary = {};
+        invoices.forEach(i => {
+            summary[i.company] = (summary[i.company] || 0) + i.pending;
+        });
+
+        Object.entries(summary).forEach(([comp, pend]) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td>${escapeHtml(comp)}</td><td>${pend.toFixed(2)}</td>`;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // ================= EXPORT HELPERS (EXCEL & PDF WITH FOOTER) =================
+
+    function downloadExcelFile(filename, htmlBodyContent) {
+        const excelContent = `
+            <html xmlns:o="urn:schemas-microsoft-com:office:office"
+                  xmlns:x="urn:schemas-microsoft-com:office:excel"
+                  xmlns="http://www.w3.org/TR/REC-html40">
+            <head>
+                <meta charset="UTF-8">
+                <style>
+                    table { border-collapse: collapse; width: 100%; font-family: Arial, sans-serif; }
+                    th, td { border: 1px solid #000; padding: 8px; text-align: center; }
+                    th { background-color: #e9ecef; font-weight: bold; }
+                    .doc-footer { margin-top: 18px; font-weight: bold; font-size: 13px; text-align: left; }
+                </style>
+            </head>
+            <body>
+                ${htmlBodyContent}
+                <div class="doc-footer">${escapeHtml(PREPARED_BY_TEXT)}</div>
+            </body>
+            </html>
+        `;
+        const blob = new Blob(['\ufeff', excelContent], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+
+    function openPrintPDFWindow(title, bodyHtml, isRtl = false) {
+        const printWin = window.open('', '_blank', 'width=980,height=720');
+        if (!printWin) {
+            alert('Please allow pop-ups in your browser to download/print the PDF.');
+            return;
+        }
+        printWin.document.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <meta charset="UTF-8">
+                <title>${escapeHtml(title)}</title>
+                <style>
+                    body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; margin: 24px; color: #111; }
+                    .header-box { text-align: center; border-bottom: 2px solid #000; padding-bottom: 12px; margin-bottom: 18px; direction: rtl; }
+                    .ar-title { font-size: 20px; font-weight: bold; }
+                    .en-title { font-size: 15px; font-weight: bold; margin-top: 4px; }
+                    .address { font-size: 11px; color: #444; margin-top: 3px; }
+                    .doc-title { font-size: 17px; font-weight: bold; margin: 12px 0 4px 0; }
+                    .meta-info { font-size: 13px; color: #333; margin-bottom: 14px; }
+                    table { width: 100%; border-collapse: collapse; margin-top: 10px; direction: ${isRtl ? 'rtl' : 'ltr'}; }
+                    th, td { border: 1px solid #000; padding: 7px 9px; font-size: 12px; text-align: ${isRtl ? 'center' : 'left'}; }
+                    th { background-color: #f0f0f0; font-weight: bold; }
+                    tfoot td { font-weight: bold; background-color: #f8f9fa; }
+                    .pdf-footer { margin-top: 22px; padding-top: 10px; border-top: 1px solid #ccc; font-size: 13px; font-weight: bold; color: #111; direction: ltr; text-align: left; }
+                    @media print {
+                        @page { size: A4 landscape; margin: 12mm; }
+                        body { margin: 0; }
+                    }
+                </style>
+            </head>
+            <body>
+                ${bodyHtml}
+                <div class="pdf-footer">${escapeHtml(PREPARED_BY_TEXT)}</div>
+                <script>
+                    window.onload = function() {
+                        setTimeout(function() {
+                            window.print();
+                        }, 250);
+                    };
+                <\/script>
+            </body>
+            </html>
+        `);
+        printWin.document.close();
+    }
+
+    function getFilteredInvoicesForExport() {
+        const query = document.getElementById('invoiceSearch').value.toLowerCase().trim();
+        const invoices = getCurrentInvoices();
+        if (!query) return invoices;
+        return invoices.filter(i =>
+            i.number.toLowerCase().includes(query) ||
+            i.company.toLowerCase().includes(query)
+        );
+    }
+
+    function buildInvoicesExportTable(list) {
+        let sumTotal = 0, sumRec = 0, sumPend = 0;
+        let rows = '';
+        list.forEach(i => {
+            sumTotal += i.total;
+            sumRec += i.received;
+            sumPend += i.pending;
+            const status = i.pending <= 0 ? 'Paid' : 'Pending';
+            rows += `
+                <tr>
+                    <td>${escapeHtml(i.date)}</td>
+                    <td>${escapeHtml(i.number)}</td>
+                    <td>${escapeHtml(i.company)}</td>
+                    <td>${i.total.toFixed(2)}</td>
+                    <td>${i.received.toFixed(2)}</td>
+                    <td>${escapeHtml(i.receivedDate || '-')}</td>
+                    <td>${i.pending.toFixed(2)}</td>
+                    <td>${status}</td>
+                </tr>
+            `;
+        });
+
+        return `
+            <table>
+                <thead>
+                    <tr>
+                        <th>Invoice Date</th>
+                        <th>Invoice #</th>
+                        <th>Company Name</th>
+                        <th>Total Amount</th>
+                        <th>Received</th>
+                        <th>Received Date</th>
+                        <th>Pending</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3">Total</td>
+                        <td>${sumTotal.toFixed(2)}</td>
+                        <td>${sumRec.toFixed(2)}</td>
+                        <td>-</td>
+                        <td>${sumPend.toFixed(2)}</td>
+                        <td>-</td>
+                    </tr>
+                </tfoot>
+            </table>
+        `;
+    }
+
+    function exportInvoicesExcel() {
+        const list = getFilteredInvoicesForExport();
+        if (list.length === 0) {
+            alert('No invoices available to export.');
+            return;
+        }
+        const html = `
+            <h3>MSQ ERP - Registered Invoices (${escapeHtml(getScopeLabel())})</h3>
+            ${buildInvoicesExportTable(list)}
+        `;
+        downloadExcelFile(`${getSafeFilePrefix()}_Invoices.xls`, html);
+    }
+
+    function exportInvoicesPDF() {
+        const list = getFilteredInvoicesForExport();
+        if (list.length === 0) {
+            alert('No invoices available to export.');
+            return;
+        }
+        const html = `
+            <div class="header-box">
+                <div class="ar-title">شركة محمد سالم قريشي وشريكه للمقاولات</div>
+                <div class="en-title">MOHAMMED SALIM QURESHI & PARTNER CO. For Contracting</div>
+                <div class="address">Area Malaz Mutnabi Market Riyadh Saudi Arabia</div>
+            </div>
+            <div class="doc-title">Registered Invoices List</div>
+            <div class="meta-info">Account: ${escapeHtml(getScopeLabel())} | Date: ${new Date().toISOString().slice(0, 10)}</div>
+            ${buildInvoicesExportTable(list)}
+        `;
+        openPrintPDFWindow(`${getSafeFilePrefix()}_Invoices`, html, false);
+    }
+
+    function buildStatementExportTable(comp, compInvs) {
+        let sumTotal = 0, sumRec = 0, sumPend = 0;
+        let rows = '';
+        compInvs.forEach(i => {
+            sumTotal += i.total;
+            sumRec += i.received;
+            sumPend += i.pending;
+            const month = i.date && i.date.length >= 7 ? i.date.substring(5, 7) : '';
+            rows += `
+                <tr>
+                    <td>${escapeHtml(i.date)}</td>
+                    <td>${escapeHtml(i.number)}</td>
+                    <td>General</td>
+                    <td>${escapeHtml(month)}</td>
+                    <td>${i.total.toFixed(2)}</td>
+                    <td>${i.received.toFixed(2)}</td>
+                    <td>${escapeHtml(i.receivedDate || '-')}</td>
+                    <td>${i.pending.toFixed(2)}</td>
+                </tr>
+            `;
+        });
+
+        return `
+            <div style="font-size: 16px; font-weight: bold; margin-bottom: 10px;">Client Name: ${escapeHtml(comp)} (${escapeHtml(getScopeLabel())})</div>
+            <table style="direction: rtl;">
+                <thead>
+                    <tr>
+                        <th>تاريخ الفاتورة<br>Invoice Date</th>
+                        <th>رقم المرجع<br>Reference No</th>
+                        <th>مشروع<br>Project</th>
+                        <th>شهر<br>Month</th>
+                        <th>المبلغ المفوتر<br>Invoiced Amount</th>
+                        <th>المبلغ المستلم<br>Amount Received</th>
+                        <th>تاريخ الاستلام<br>Received Date</th>
+                        <th>المبلغ المعلق<br>Pending Amount</th>
+                    </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="4">المجموع / Total</td>
+                        <td>${sumTotal.toFixed(2)}</td>
+                        <td>${sumRec.toFixed(2)}</td>
+                        <td>-</td>
+                        <td>${sumPend.toFixed(2)}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        `;
+    }
+
+    function exportStatementExcel() {
+        const comp = document.getElementById('compSelect').value;
+        if (!comp) {
+            alert('Please select a company first.');
+            return;
+        }
+        const compInvs = getCurrentInvoices().filter(i => i.company === comp);
+        if (compInvs.length === 0) {
+            alert('No statement records found for this company.');
+            return;
+        }
+        const html = `
+            <div style="text-align:center; font-weight:bold; font-size:18px;">MOHAMMED SALIM QURESHI & PARTNER CO. For Contracting</div>
+            <div style="text-align:center; font-weight:bold; margin-bottom:10px;">ACCOUNT RECEIVABLE STATEMENT</div>
+            ${buildStatementExportTable(comp, compInvs)}
+        `;
+        const cleanComp = comp.replace(/[^a-zA-Z0-9_-]+/g, '_');
+        downloadExcelFile(`${getSafeFilePrefix()}_Statement_${cleanComp}.xls`, html);
+    }
+
+    function exportStatementPDF() {
+        const comp = document.getElementById('compSelect').value;
+        if (!comp) {
+            alert('Please select a company first.');
+            return;
+        }
+        const compInvs = getCurrentInvoices().filter(i => i.company === comp);
+        if (compInvs.length === 0) {
+            alert('No statement records found for this company.');
+            return;
+        }
+        const html = `
+            <div class="header-box">
+                <div class="ar-title">شركة محمد سالم قريشي وشريكه للمقاولات</div>
+                <div class="en-title">MOHAMMED SALIM QURESHI & PARTNER CO. For Contracting</div>
+                <div class="address">منطقة سوق المتبي، حي الملز، الرياض، المملكة العربية السعودية</div>
+                <div class="address">Area Malaz Mutnabi Market Riyadh Saudi Arabia</div>
+                <div style="font-size:16px; font-weight:bold; text-decoration:underline; margin-top:8px;">حسابات القبض / ACCOUNT RECEIVABLE</div>
+            </div>
+            ${buildStatementExportTable(comp, compInvs)}
+        `;
+        const cleanComp = comp.replace(/[^a-zA-Z0-9_-]+/g, '_');
+        openPrintPDFWindow(`${getSafeFilePrefix()}_Statement_${cleanComp}`, html, true);
+    }
+
+    function buildPendingExportTable() {
+        const invoices = getCurrentInvoices();
+        const summary = {};
+        invoices.forEach(i => {
+            summary[i.company] = (summary[i.company] || 0) + i.pending;
+        });
+
+        const entries = Object.entries(summary);
+        if (entries.length === 0) return null;
+
+        let grandPending = 0;
+        let rows = '';
+        entries.forEach(([comp, pend]) => {
+            grandPending += pend;
+            rows += `
+                <tr>
+                    <td>${escapeHtml(comp)}</td>
+                    <td>${pend.toFixed(2)}</td>
+                </tr>
+            `;
+        });
+
+        return `
+            <table>
+                <thead>
+                    <tr>
+                        <th>Company Name</th>
+                        <th>Total Pending Amount</th>
+                    </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+                <tfoot>
+                    <tr>
+                        <td>Grand Total Pending</td>
+                        <td>${grandPending.toFixed(2)}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        `;
+    }
+
+    function exportPendingExcel() {
+        const tableHtml = buildPendingExportTable();
+        if (!tableHtml) {
+            alert('No pending summary data available to export.');
+            return;
+        }
+        const html = `
+            <h3>MSQ ERP - Companies Pending Summary (${escapeHtml(getScopeLabel())})</h3>
+            ${tableHtml}
+        `;
+        downloadExcelFile(`${getSafeFilePrefix()}_Pending_Summary.xls`, html);
+    }
+
+    function exportPendingPDF() {
+        const tableHtml = buildPendingExportTable();
+        if (!tableHtml) {
+            alert('No pending summary data available to export.');
+            return;
+        }
+        const html = `
+            <div class="header-box">
+                <div class="ar-title">شركة محمد سالم قريشي وشريكه للمقاولات</div>
+                <div class="en-title">MOHAMMED SALIM QURESHI & PARTNER CO. For Contracting</div>
+                <div class="address">Area Malaz Mutnabi Market Riyadh Saudi Arabia</div>
+            </div>
+            <div class="doc-title">Companies Pending Summary</div>
+            <div class="meta-info">Account: ${escapeHtml(getScopeLabel())} | Date: ${new Date().toISOString().slice(0, 10)}</div>
+            ${tableHtml}
+        `;
+        openPrintPDFWindow(`${getSafeFilePrefix()}_Pending_Summary`, html, false);
+    }
+
+    // ================= HR EXPORTS =================
+    function buildStaffExportTable(dept) {
+        const list = getStaffArrayByDept(dept);
+        let rows = '';
+        list.forEach(emp => {
+            const vacDue = calculateVacationDueDate(emp.joiningDate, emp.lastVacationDate) || '-';
+            rows += `
+                <tr>
+                    <td>${escapeHtml(emp.name)}</td>
+                    <td>${escapeHtml(emp.designation)}</td>
+                    <td>${escapeHtml(emp.dob)}</td>
+                    <td>${escapeHtml(emp.joiningDate)}</td>
+                    <td>${escapeHtml(emp.lastVacationDate || '-')}</td>
+                    <td>${escapeHtml(vacDue)}</td>
+                </tr>
+            `;
+        });
+        return `
+            <table>
+                <thead>
+                    <tr>
+                        <th>Employee Name</th>
+                        <th>Designation</th>
+                        <th>Date of Birth</th>
+                        <th>Joining Date</th>
+                        <th>Last Vacation Date</th>
+                        <th>Annual Vacation Due (+2 Yrs)</th>
+                    </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+            </table>
+        `;
+    }
+
+    function exportStaffExcel(dept) {
+        const list = getStaffArrayByDept(dept);
+        if (list.length === 0) {
+            alert('No staff records to export.');
+            return;
+        }
+        const titleDept = dept === 'admin' ? 'Admin Staff' : 'Operation Staff';
+        downloadExcelFile(`MSQ_HR_${dept}_staff.xls`, `<h3>MSQ ERP - ${titleDept}</h3>${buildStaffExportTable(dept)}`);
+    }
+
+    function exportStaffPDF(dept) {
+        const list = getStaffArrayByDept(dept);
+        if (list.length === 0) {
+            alert('No staff records to export.');
+            return;
+        }
+        const titleDept = dept === 'admin' ? 'Admin Staff' : 'Operation Staff';
+        const html = `
+            <div class="doc-title">MSQ ERP - ${titleDept}</div>
+            <div class="meta-info">Date: ${new Date().toISOString().slice(0, 10)}</div>
+            ${buildStaffExportTable(dept)}
+        `;
+        openPrintPDFWindow(`MSQ_HR_${dept}_staff`, html, false);
+    }
+
+    function buildSafetyExportTable() {
+        const allEmps = getAllHrEmployees();
+        let rows = '';
+        allEmps.forEach(emp => {
+            const rec = hrData.safetyWears[emp.id] || {};
+            const shoesDate = rec.shoesDate || '-';
+            const helmetDate = rec.helmetDate || '-';
+            const shoesNext = rec.shoesDate ? addMonthsToDateStr(rec.shoesDate, 6) : '-';
+            const helmetNext = rec.helmetDate ? addMonthsToDateStr(rec.helmetDate, 6) : '-';
+            rows += `
+                <tr>
+                    <td>${escapeHtml(emp.name)}</td>
+                    <td>${escapeHtml(emp.dept)}</td>
+                    <td>${escapeHtml(emp.designation)}</td>
+                    <td>${escapeHtml(shoesDate)}</td>
+                    <td>${escapeHtml(shoesNext)}</td>
+                    <td>${escapeHtml(helmetDate)}</td>
+                    <td>${escapeHtml(helmetNext)}</td>
+                </tr>
+            `;
+        });
+        return `
+            <table>
+                <thead>
+                    <tr>
+                        <th>Employee Name</th>
+                        <th>Department</th>
+                        <th>Designation</th>
+                        <th>Safety Shoes Issued</th>
+                        <th>Shoes Next Due (+6M)</th>
+                        <th>Safety Helmet Issued</th>
+                        <th>Helmet Next Due (+6M)</th>
+                    </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+            </table>
+        `;
+    }
+
+    function exportSafetyExcel() {
+        if (getAllHrEmployees().length === 0) {
+            alert('No employees available.');
+            return;
+        }
+        downloadExcelFile('MSQ_HR_Safety_Wears.xls', `<h3>MSQ ERP - Safety Wears</h3>${buildSafetyExportTable()}`);
+    }
+
+    function exportSafetyPDF() {
+        if (getAllHrEmployees().length === 0) {
+            alert('No employees available.');
+            return;
+        }
+        const html = `
+            <div class="doc-title">MSQ ERP - Safety Wears Report</div>
+            <div class="meta-info">Date: ${new Date().toISOString().slice(0, 10)}</div>
+            ${buildSafetyExportTable()}
+        `;
+        openPrintPDFWindow('MSQ_HR_Safety_Wears', html, false);
+    }
+
+    function buildVacationsExportTable() {
+        let rows = '';
+        hrData.vacations.forEach(v => {
+            rows += `
+                <tr>
+                    <td>${escapeHtml(v.empName)}</td>
+                    <td>${escapeHtml(v.dept)}</td>
+                    <td>${escapeHtml(v.appDate)}</td>
+                    <td>${escapeHtml(v.annualDate)}</td>
+                </tr>
+            `;
+        });
+        return `
+            <table>
+                <thead>
+                    <tr>
+                        <th>Employee Name</th>
+                        <th>Department</th>
+                        <th>Application Date</th>
+                        <th>Annual Vacation Date</th>
+                    </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+            </table>
+        `;
+    }
+
+    function exportVacationsExcel() {
+        if (hrData.vacations.length === 0) {
+            alert('No vacation records to export.');
+            return;
+        }
+        downloadExcelFile('MSQ_HR_Vacation_Applications.xls', `<h3>MSQ ERP - Vacation Applications</h3>${buildVacationsExportTable()}`);
+    }
+
+    function exportVacationsPDF() {
+        if (hrData.vacations.length === 0) {
+            alert('No vacation records to export.');
+            return;
+        }
+        const html = `
+            <div class="doc-title">MSQ ERP - Vacation Applications</div>
+            <div class="meta-info">Date: ${new Date().toISOString().slice(0, 10)}</div>
+            ${buildVacationsExportTable()}
+        `;
+        openPrintPDFWindow('MSQ_HR_Vacation_Applications', html, false);
+    }
+
+    function buildAdvancesExportTable() {
+        let sumAdv = 0, sumPaid = 0, sumBal = 0;
+        let rows = '';
+        hrData.advances.forEach(a => {
+            const bal = a.amount - a.paid;
+            sumAdv += a.amount;
+            sumPaid += a.paid;
+            sumBal += bal;
+            rows += `
+                <tr>
+                    <td>${escapeHtml(a.empName)}</td>
+                    <td>${escapeHtml(a.dept)}</td>
+                    <td>${escapeHtml(a.advDate)}</td>
+                    <td>${a.amount.toFixed(2)}</td>
+                    <td>${a.paid.toFixed(2)}</td>
+                    <td>${bal.toFixed(2)}</td>
+                </tr>
+            `;
+        });
+        return `
+            <table>
+                <thead>
+                    <tr>
+                        <th>Employee Name</th>
+                        <th>Department</th>
+                        <th>Advance Date</th>
+                        <th>Advance Amount</th>
+                        <th>Paid Amount</th>
+                        <th>Balance Due</th>
+                    </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3">Total</td>
+                        <td>${sumAdv.toFixed(2)}</td>
+                        <td>${sumPaid.toFixed(2)}</td>
+                        <td>${sumBal.toFixed(2)}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        `;
+    }
+
+    function exportAdvancesExcel() {
+        if (hrData.advances.length === 0) {
+            alert('No advance records to export.');
+            return;
+        }
+        downloadExcelFile('MSQ_HR_Advance_Records.xls', `<h3>MSQ ERP - Advance Records</h3>${buildAdvancesExportTable()}`);
+    }
+
+    function exportAdvancesPDF() {
+        if (hrData.advances.length === 0) {
+            alert('No advance records to export.');
+            return;
+        }
+        const html = `
+            <div class="doc-title">MSQ ERP - Advance Records</div>
+            <div class="meta-info">Date: ${new Date().toISOString().slice(0, 10)}</div>
+            ${buildAdvancesExportTable()}
+        `;
+        openPrintPDFWindow('MSQ_HR_Advance_Records', html, false);
+    }
+
+    function buildTimesheetExportTable(ym) {
+        const daysCount = getDaysInYearMonth(ym);
+        const staffList = getTimesheetStaffList();
+        const monthMap = hrData.timesheet[ym] || {};
+
+        let ths = `<th>Employee Name</th>`;
+        for (let d = 1; d <= daysCount; d++) {
+            ths += `<th>${d}</th>`;
+        }
+        ths += `<th>Total P</th><th>Total AB</th>`;
+
+        let rows = '';
+        staffList.forEach(emp => {
+            const empDays = monthMap[emp.id] || {};
+            let pCount = 0;
+            let abCount = 0;
+            let tds = `<td>${escapeHtml(emp.name)} (${escapeHtml(emp.dept)})</td>`;
+            for (let d = 1; d <= daysCount; d++) {
+                const st = normalizeAttendanceCode(empDays[d] || '') || '-';
+                if (st === 'P') pCount++;
+                if (st === 'AB') abCount++;
+                tds += `<td>${st}</td>`;
+            }
+            tds += `<td><strong>${pCount}</strong></td><td><strong>${abCount}</strong></td>`;
+            rows += `<tr>${tds}</tr>`;
+        });
+
+        return `
+            <table>
+                <thead><tr>${ths}</tr></thead>
+                <tbody>${rows}</tbody>
+            </table>
+        `;
+    }
+
+    function exportTimesheetExcel() {
+        initTimesheetMonthDefault();
+        const ym = document.getElementById('tsMonthSelect').value;
+        if (getTimesheetStaffList().length === 0) {
+            alert('No employees found to export timesheet.');
+            return;
+        }
+        const html = `
+            <h3>MSQ ERP - Monthly Timesheet (${escapeHtml(ym)})</h3>
+            ${buildTimesheetExportTable(ym)}
+        `;
+        downloadExcelFile(`MSQ_HR_Timesheet_${ym}.xls`, html);
+    }
+
+    function exportTimesheetPDF() {
+        initTimesheetMonthDefault();
+        const ym = document.getElementById('tsMonthSelect').value;
+        if (getTimesheetStaffList().length === 0) {
+            alert('No employees found to export timesheet.');
+            return;
+        }
+        const html = `
+            <div class="doc-title">MSQ ERP - Monthly Timesheet</div>
+            <div class="meta-info">Month: ${escapeHtml(ym)} | Generated: ${new Date().toISOString().slice(0, 10)}</div>
+            ${buildTimesheetExportTable(ym)}
+        `;
+        openPrintPDFWindow(`MSQ_HR_Timesheet_${ym}`, html, false);
+    }
+
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, m => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+    }
+
+    updateDashboard();
+    initAuthGate();
+</script>
+
+</body>
+</html>
